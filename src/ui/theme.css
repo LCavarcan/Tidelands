@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/* Só o alfabeto latino, que cobre o português: tudo aqui é baixado para uso sem internet. */
+@font-face {
+  font-family: 'Baloo 2 Variable';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Variable';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme {
+  --color-sea: #1f7a8c;
+  --color-shallow: #7fd1c7;
+  --color-sand: #f4e1b5;
+  --color-leaf: #5e9c59;
+  --color-coral: #e8745a;
+  --color-ink: #2b3a42;
+  --color-paper: #fff8e7;
+  --font-title: 'Baloo 2 Variable', sans-serif;
+  --font-body: 'Nunito Variable', sans-serif;
+}
+
+body {
+  background: var(--color-sea);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+@keyframes drift {
+  to { transform: translateX(-120px); }
+}
+@keyframes bob {
+  50% { transform: translateY(5px) rotate(1.5deg); }
+}
+@keyframes smoke {
+  from { opacity: 0.7; transform: translateY(0) scale(0.6); }
+  to { opacity: 0; transform: translate(10px, -38px) scale(1.5); }
+}
+.wave { animation: drift 9s linear infinite; }
+.wave-slow { animation-duration: 15s; }
+.boat { animation: bob 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.smoke { animation: smoke 4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.smoke-late { animation-delay: -2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave, .boat, .smoke { animation: none; }
+}
