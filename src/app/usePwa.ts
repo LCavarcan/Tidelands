@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
+import { saveNow } from './game';
 import { isIos } from './platform';
 
 export type OfflineStatus = 'preparing' | 'ready' | 'unavailable';
@@ -58,7 +59,10 @@ export function usePwa() {
     offline,
     updateReady,
     install,
-    applyUpdate: () => applyUpdate.current(),
+    applyUpdate: async () => {
+      await saveNow();
+      applyUpdate.current();
+    },
     promptInstall: async () => {
       await promptEvent?.prompt();
       setPromptEvent(null); // o navegador só aceita usar cada evento uma vez

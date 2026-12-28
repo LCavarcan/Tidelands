@@ -21,10 +21,10 @@ function Palm({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** Ilustração da tela de título; o mapa do jogo será desenhado pelo PixiJS. */
-export function VillageScene() {
+/** Ilustração de abertura; o mapa do jogo será desenhado pelo PixiJS. */
+export function VillageScene({ banner = false }: { banner?: boolean }) {
   return (
-    <svg className="absolute inset-0 size-full overflow-visible" viewBox="0 0 400 800" aria-hidden="true">
+    <svg className="absolute inset-0 size-full overflow-visible" viewBox={banner ? '0 235 400 320' : '0 0 400 800'} aria-hidden="true">
       {/* A cena cabe inteira na tela; céu e mar transbordam para preencher qualquer proporção. */}
       <rect x="-1000" y="-1000" width="2400" height="1340" fill="#fbe3bd" />
       <rect x="-1000" y="339" width="2400" height="1500" fill="#1f7a8c" />

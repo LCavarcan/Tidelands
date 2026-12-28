@@ -1,0 +1,90 @@
+{
+ "format": "tidelands-save",
+ "version": 1,
+ "savedAt": 1800000000000,
+ "carryMs": 4321,
+ "state": {
+  "step": 500,
+  "islands": [
+   {
+    "id": "home",
+    "stock": {
+     "fish": 164000,
+     "wheat": 0,
+     "wood": 82000,
+     "flour": 0,
+     "bread": 232000
+    },
+    "nature": {
+     "shoal": 1875969,
+     "forest": 1397295
+    },
+    "buildings": [
+     {
+      "id": "b1",
+      "type": "pier",
+      "paused": false,
+      "progress": 8000,
+      "input": {},
+      "output": {
+       "fish": 0
+      }
+     },
+     {
+      "id": "b2",
+      "type": "lumberCamp",
+      "paused": false,
+      "progress": 8000,
+      "input": {},
+      "output": {
+       "wood": 0
+      }
+     },
+     {
+      "id": "b3",
+      "type": "wheatField",
+      "paused": false,
+      "progress": 8000,
+      "input": {},
+      "output": {
+       "wheat": 0
+      }
+     },
+     {
+      "id": "b4",
+      "type": "mill",
+      "paused": false,
+      "progress": 4000,
+      "input": {
+       "wheat": 0
+      },
+      "output": {
+       "flour": 0
+      }
+     },
+     {
+      "id": "b5",
+      "type": "bakery",
+      "paused": false,
+      "progress": 1000,
+      "input": {
+       "wood": 1000,
+       "flour": 0
+      },
+      "output": {
+       "bread": 2000
+      }
+     },
+     {
+      "id": "b6",
+      "type": "warehouse",
+      "paused": false,
+      "progress": null,
+      "input": {},
+      "output": {}
+     }
+    ]
+   }
+  ]
+ }
+}
