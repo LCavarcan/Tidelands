@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "icons": "node tools/icons.mjs"
+    "icons": "node tools/icons.mjs",
+    "art": "node tools/art/buildings.mjs"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^6.0.1",
