@@ -38,7 +38,7 @@ function refillInputs(island: IslandState, building: BuildingState, def: Produce
 export function stepProduction(island: IslandState, report: Report): void {
   for (const building of island.buildings) {
     const def = buildingDef(building.type);
-    if (def.kind !== 'producer') continue;
+    if (def.kind !== 'producer' || building.construction !== null) continue;
     if (!building.paused) refillInputs(island, building, def);
 
     const reason = blockReason(island, building, def);

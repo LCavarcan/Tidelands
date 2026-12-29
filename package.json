@@ -1,7 +1,7 @@
 {
   "name": "tidelands",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -14,12 +14,13 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "icons": "node tools/icons.mjs",
-    "art": "node tools/art/buildings.mjs"
+    "art": "node tools/art/buildings.mjs && node tools/art/map.mjs"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^6.0.1",
     "@fontsource-variable/nunito": "^6.0.1",
     "idb": "^8.0.4",
+    "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7",

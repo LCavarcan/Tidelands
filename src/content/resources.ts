@@ -7,6 +7,8 @@ export interface ResourceDef {
 export const RESOURCES = {
   fish: { name: 'Peixe', counted: 'peixes' },
   wood: { name: 'Madeira', counted: 'madeiras' },
+  stone: { name: 'Pedra', counted: 'pedras' },
+  planks: { name: 'Tábua', counted: 'tábuas' },
   wheat: { name: 'Trigo', counted: 'trigos' },
   flour: { name: 'Farinha', counted: 'farinhas' },
   bread: { name: 'Pão', counted: 'pães' },

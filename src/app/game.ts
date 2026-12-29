@@ -126,14 +126,16 @@ export function startNewGame(): void {
   play({ state: newGame(), lastSeenAt: Date.now(), carryMs: 0 });
 }
 
-export function dispatch(command: Command): void {
-  if (!isPlaying()) return;
+/** Devolve se o comando teve efeito. */
+export function dispatch(command: Command): boolean {
+  if (!isPlaying()) return false;
   tick();
   const state = applyCommand(timeline.state, command);
-  if (state === timeline.state) return;
+  if (state === timeline.state) return false;
   timeline = { ...timeline, state };
   set({ game: state });
   void saveNow();
+  return true;
 }
 
 export function exportSave(): Promise<void> {

@@ -12,11 +12,20 @@ describe('formato do save', () => {
     expect(parseSaveText(JSON.stringify(save()))).toEqual({ ok: true, save: save() });
   });
 
-  it('saves de versões publicadas continuam abrindo', () => {
-    const result = parseSaveText(readFileSync('tests/fixtures/save-v1.json', 'utf8'));
+  it.each([1, 2])('save publicado na versão %i continua abrindo', (version) => {
+    const result = parseSaveText(readFileSync(`tests/fixtures/save-v${version}.json`, 'utf8'));
     if (!result.ok) throw new Error(result.error);
     expect(result.save.state.step).toBe(500);
     expect(advance(result.save.state, 100).state.step).toBe(600);
+  });
+
+  it('o save do M1 mantém estoque e prédios', () => {
+    const raw = JSON.parse(readFileSync('tests/fixtures/save-v1.json', 'utf8'));
+    const result = parseSave(raw);
+    if (!result.ok) throw new Error(result.error);
+    const island = result.save.state.islands[0]!;
+    expect(island.stock).toEqual(raw.state.islands[0].stock);
+    expect(island.buildings.map((b) => b.type)).toEqual(raw.state.islands[0].buildings.map((b: any) => b.type));
   });
 
   it('distingue os tipos de problema', () => {
@@ -36,7 +45,9 @@ describe('formato do save', () => {
     ['recurso desconhecido', (s: any) => (s.state.islands[0].stock.gold = 5)],
     ['prédio desconhecido', (s: any) => (s.state.islands[0].buildings[0].type = 'castle')],
     ['estoque natural ausente', (s: any) => delete s.state.islands[0].nature.shoal],
-    ['ids repetidos', (s: any) => (s.state.islands[0].buildings[1].id = s.state.islands[0].buildings[0].id)],
+    ['ids repetidos', (s: any) => s.state.islands[0].buildings.push({ ...s.state.islands[0].buildings[0], lot: 'c1' })],
+    ['dois prédios no lote', (s: any) => s.state.islands[0].buildings.push({ ...s.state.islands[0].buildings[0], id: 'x' })],
+    ['lote desconhecido', (s: any) => (s.state.islands[0].buildings[0].lot = 'z9')],
   ])('recusa %s', (_name, damage) => {
     const broken = structuredClone(save());
     damage(broken);

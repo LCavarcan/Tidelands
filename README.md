@@ -2,7 +2,7 @@
 
 Simulador de construção e economia de um arquipélago. Gratuito, sem login e jogável sem internet.
 
-Estado atual: **M1, motor da simulação**. Uma vila de teste produz, estoca, salva e avança com o app fechado; construir (M2) e vender (M3) ainda não existem.
+Estado atual: **M2, primeira ilha**. Dá para construir, limpar lotes, produzir e recolher no mapa; vender e receber moradores chegam no M3.
 
 ## Como está organizado
 
@@ -10,7 +10,11 @@ Estado atual: **M1, motor da simulação**. Uma vila de teste produz, estoca, sa
 - `src/engine`: simulação pura, sem tela nem relógio. O tempo só passa por `advance`, em passos de 10 s.
 - `src/persistence`: formato versionado do save, banco local e exportação.
 - `src/app`: liga relógio, motor e save.
-- `src/ui`: telas em React.
+- `src/world`: mapa em PixiJS. Só lê o estado e avisa dos toques.
+- `src/ui`: telas em React. A aba Vila permite jogar sem o mapa.
+- `src/art` e `src/assets`: ilustrações, geradas por `tools/art` (veja `docs/estilo.md`).
+
+Para criar um prédio: defina-o em `src/content/buildings.ts` (e a receita em `recipes.ts`), desenhe-o em `tools/art/buildings.mjs` com o mesmo id e rode `npm run art`.
 
 ## Limites conhecidos
 
@@ -23,6 +27,7 @@ Estado atual: **M1, motor da simulação**. Uma vila de teste produz, estoca, sa
 - `npm run dev`: desenvolvimento
 - `npm run typecheck` e `npm test`: tipos e testes unitários
 - `npm run test:e2e`: gera a versão final e testa no navegador (na primeira vez, `npx playwright install chromium`)
+- `npm run art`: recria prédios, mapa e ícones de recursos
 - `npm run icons`: recria os PNGs a partir de `public/icon.svg`
 
 Todo push na `main` que passa nos testes é publicado no GitHub Pages.

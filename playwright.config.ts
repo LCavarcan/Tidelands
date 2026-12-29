@@ -7,7 +7,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  use: { baseURL: URL, trace: 'retain-on-failure' },
+  // Sem placa de vídeo, animar o mapa em vários navegadores ao mesmo tempo esgota o processador.
+  workers: 4,
+  use: { baseURL: URL, trace: 'retain-on-failure', contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

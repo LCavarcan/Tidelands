@@ -13,6 +13,8 @@ export interface RecipeDef {
 export const RECIPES = {
   fishing: { inputs: {}, outputs: { fish: 4 }, extracts: { stock: 'shoal', amount: 4 }, durationSeconds: 120 },
   logging: { inputs: {}, outputs: { wood: 3 }, extracts: { stock: 'forest', amount: 3 }, durationSeconds: 120 },
+  quarrying: { inputs: {}, outputs: { stone: 2 }, durationSeconds: 120 },
+  sawing: { inputs: { wood: 2 }, outputs: { planks: 2 }, durationSeconds: 60 },
   wheat: { inputs: {}, outputs: { wheat: 4 }, durationSeconds: 120 },
   flour: { inputs: { wheat: 4 }, outputs: { flour: 3 }, durationSeconds: 60 },
   bread: { inputs: { flour: 3, wood: 1 }, outputs: { bread: 6 }, durationSeconds: 120 },

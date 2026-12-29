@@ -9,7 +9,7 @@ export function storageCapacity(island: IslandState): number {
   let units: number = ISLANDS[island.id].baseCapacity;
   for (const b of island.buildings) {
     const def = buildingDef(b.type);
-    if (def.kind === 'warehouse') units += def.capacity;
+    if (def.kind === 'warehouse' && b.construction === null) units += def.capacity;
   }
   return units * UNIT;
 }
@@ -34,7 +34,7 @@ export function stepHauling(island: IslandState): void {
   let budget = 0;
   for (const b of island.buildings) {
     const def = buildingDef(b.type);
-    if (def.kind === 'warehouse' && !b.paused) budget += def.haulPerStep * UNIT;
+    if (def.kind === 'warehouse' && b.construction === null && !b.paused) budget += def.haulPerStep * UNIT;
   }
   if (budget === 0) return;
   const waiting = island.buildings

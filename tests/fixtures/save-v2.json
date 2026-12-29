@@ -1,0 +1,56 @@
+{
+ "format": "tidelands-save",
+ "version": 2,
+ "savedAt": 1800000000000,
+ "carryMs": 4321,
+ "state": {
+  "step": 500,
+  "nextBuildingId": 3,
+  "islands": [
+   {
+    "id": "home",
+    "stock": {
+     "wood": 25000,
+     "fish": 20000
+    },
+    "nature": {
+     "shoal": 1985193,
+     "forest": 1486914
+    },
+    "buildings": [
+     {
+      "id": "b1",
+      "type": "pier",
+      "lot": "c2",
+      "construction": null,
+      "paused": false,
+      "progress": 10000,
+      "input": {},
+      "output": {
+       "fish": 0
+      }
+     },
+     {
+      "id": "b2",
+      "type": "lumberCamp",
+      "lot": "f1",
+      "construction": null,
+      "paused": false,
+      "progress": 10000,
+      "input": {},
+      "output": {
+       "wood": 0
+      }
+     }
+    ],
+    "clearing": {
+     "p6": 2
+    },
+    "driftwood": {
+     "pieces": 3,
+     "steps": 0
+    }
+   }
+  ]
+ }
+}

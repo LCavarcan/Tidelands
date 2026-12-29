@@ -12,3 +12,6 @@ export const entries = (amounts: Amounts) => Object.entries(amounts) as [Resourc
 export function add(target: Amounts, id: ResourceId, milli: number): void {
   target[id] = (target[id] ?? 0) + milli;
 }
+
+export const toMilli = (units: Amounts): Amounts =>
+  Object.fromEntries(entries(units).map(([id, qty]) => [id, qty * UNIT]));

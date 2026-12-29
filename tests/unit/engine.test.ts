@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { BuildingTypeId } from '../../src/content/buildings';
+import { BUILDING_TYPE_IDS, type BuildingTypeId } from '../../src/content/buildings';
+import { LOT_IDS } from '../../src/content/islands';
 import type { Amounts } from '../../src/content/resources';
 import { advance } from '../../src/engine/core/advance';
 import { applyCommand } from '../../src/engine/core/commands';
-import { newGame, type GameState } from '../../src/engine/core/state';
+import { createBuilding, newGame, type GameState } from '../../src/engine/core/state';
+import { buildProblem } from '../../src/engine/systems/construction';
 import { UNIT } from '../../src/engine/core/units';
 
 const MINUTE = 6;
@@ -13,7 +15,7 @@ function village(types: BuildingTypeId[], stock: Amounts = {}): GameState {
   const state = newGame();
   const island = state.islands[0]!;
   island.stock = stock;
-  island.buildings = types.map((type) => ({ id: type, type, paused: false, progress: null, input: {}, output: {} }));
+  island.buildings = types.map((type, i) => createBuilding(type, type, LOT_IDS[i]!));
   return state;
 }
 const home = (s: GameState) => s.islands[0]!;
@@ -115,15 +117,15 @@ describe('natureza', () => {
 
 describe('vila completa', () => {
   it('conserva a matéria: existente = produzido - consumido', () => {
-    const { state, report } = advance(newGame(), 20 * HOUR);
-    for (const id of ['fish', 'wood', 'wheat', 'flour', 'bread'] as const) {
+    const { state, report } = advance(village(BUILDING_TYPE_IDS), 20 * HOUR);
+    for (const id of ['fish', 'wood', 'stone', 'planks', 'wheat', 'flour', 'bread'] as const) {
       expect(total(state, id)).toBe((report.produced[id] ?? 0) - (report.consumed[id] ?? 0));
     }
     expect(report.produced.bread).toBeGreaterThan(0);
   });
 
   it('nunca gera quantidade negativa ou fracionada, nem passa da capacidade', () => {
-    let state = newGame();
+    let state = village(BUILDING_TYPE_IDS);
     for (let i = 0; i < 2000; i++) {
       state = advance(state, 1).state;
       const island = home(state);
@@ -140,5 +142,94 @@ describe('vila completa', () => {
     const copy = structuredClone(start);
     advance(start, 100);
     expect(start).toEqual(copy);
+  });
+});
+
+describe('construção', () => {
+  const build = (s: GameState, lot: 'f1' | 'f2' | 'p1' | 'p6', building: BuildingTypeId) =>
+    applyCommand(s, { type: 'build', lot, building });
+
+  it('cobra o custo, leva o tempo da obra e só então produz', () => {
+    const start = build(newGame(), 'f1', 'lumberCamp');
+    expect(home(start).stock.wood).toBe(25 * UNIT);
+    const site = (s: GameState) => home(s).buildings[1]!;
+    expect(site(advance(start, 5).state).construction).toBe(1);
+    const done = advance(start, 6);
+    expect(site(done.state).construction).toBeNull();
+    expect(done.report.built).toEqual(['lumberCamp']);
+    expect(site(advance(done.state, 12).state).output.wood).toBe(3 * UNIT);
+  });
+
+  it('recusa terreno errado, lote ocupado, mato, falta de recursos e segunda obra', () => {
+    const start = newGame();
+    expect(buildProblem(home(start), 'p1', 'lumberCamp')).toBe('terrain');
+    expect(buildProblem(home(start), 'c2', 'pier')).toBe('occupied');
+    expect(buildProblem(home(start), 'p6', 'wheatField')).toBe('overgrown');
+    expect(buildProblem(home(start), 'p1', 'bakery')).toBe('cost');
+    expect(build(start, 'p1', 'bakery')).toBe(start);
+    const busy = build(start, 'p1', 'wheatField');
+    expect(buildProblem(home(busy), 'f1', 'lumberCamp')).toBe('busy');
+  });
+
+  it('limpar um lote libera a construção', () => {
+    const clearing = applyCommand(newGame(), { type: 'clearLot', lot: 'p6' });
+    expect(buildProblem(home(clearing), 'p6', 'wheatField')).toBe('overgrown');
+    const cleared = advance(clearing, 12).state;
+    expect(buildProblem(home(cleared), 'p6', 'wheatField')).toBeNull();
+    expect(applyCommand(cleared, { type: 'clearLot', lot: 'p6' })).toBe(cleared);
+  });
+
+  it('cancelar a obra devolve tudo; demolir devolve metade e o que estava guardado', () => {
+    const site = build(newGame(), 'f1', 'lumberCamp');
+    expect(home(applyCommand(site, { type: 'demolish', buildingId: 'b2' })).stock.wood).toBe(40 * UNIT);
+    const working = advance(site, 6 + 12).state;
+    const after = applyCommand(working, { type: 'demolish', buildingId: 'b2' });
+    expect(home(after).stock.wood).toBe((25 + 7 + 3) * UNIT);
+    expect(home(after).buildings).toHaveLength(1);
+  });
+
+  it('armazém em obra ainda não ajuda', () => {
+    const state = village(['pier', 'warehouse']);
+    find(state, 'warehouse').construction = 1000;
+    const later = advance(state, HOUR).state;
+    expect(home(later).stock.fish ?? 0).toBe(0);
+  });
+});
+
+describe('partida nova', () => {
+  it('sem nada no estoque ainda há saída: a praia traz madeira', () => {
+    let state = newGame();
+    home(state).stock = {};
+    for (let i = 0; i < 8; i++) {
+      state = applyCommand(state, { type: 'gatherDriftwood' });
+      state = advance(state, 2 * MINUTE).state;
+    }
+    expect(home(state).stock.wood).toBe(16 * UNIT);
+    expect(buildProblem(home(state), 'f1', 'lumberCamp')).toBeNull();
+  });
+
+  it('um jogador simples ergue os oito tipos de prédio em poucas horas', () => {
+    const plan = [
+      ['lumberCamp', 'f1'], ['quarry', 'r1'], ['sawmill', 'p1'], ['wheatField', 'p3'],
+      ['mill', 'p4'], ['warehouse', 'p5'], ['bakery', 'p2'],
+    ] as const;
+    let state = newGame();
+    let next = 0;
+    let minutes = 0;
+    for (; minutes < 600 && (next < plan.length || home(state).buildings.some((b) => b.construction !== null)); minutes++) {
+      state = applyCommand(state, { type: 'collectAll' });
+      state = applyCommand(state, { type: 'gatherDriftwood' });
+      const item = plan[next];
+      if (item) {
+        const built = applyCommand(state, { type: 'build', lot: item[1], building: item[0] });
+        if (built !== state) next++;
+        state = built;
+      }
+      state = advance(state, MINUTE).state;
+    }
+    console.info(`vila completa em ${minutes} min`);
+    expect(minutes).toBeGreaterThan(30);
+    expect(minutes).toBeLessThan(240);
+    expect(advance(state, HOUR).report.produced.bread).toBeGreaterThan(0);
   });
 });

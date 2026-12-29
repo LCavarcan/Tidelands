@@ -4,13 +4,22 @@ import { expect, test, type Page } from '@playwright/test';
 const T0 = new Date('2027-01-10T08:00:00');
 const HOUR = 3_600_000;
 
-const stock = async (page: Page, id: string) =>
-  Number((await page.getByTestId(`stock-${id}`).locator('strong').innerText()).replace('.', ''));
+const tab = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+/** Abre a aba se ainda não estiver aberta. */
+async function show(page: Page, name: 'Vila' | 'Estoque' | 'Ajustes') {
+  if ((await tab(page, name).getAttribute('aria-pressed')) !== 'true') await tab(page, name).click();
+}
+
+async function stock(page: Page, id: string) {
+  await show(page, 'Estoque');
+  return Number((await page.getByTestId(`stock-${id}`).locator('strong').innerText()).replace('.', ''));
+}
 
 async function open(page: Page, at: Date | number) {
   await page.clock.install({ time: at });
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Estoque da ilha' })).toBeVisible();
+  await expect(tab(page, 'Vila')).toBeVisible();
 }
 
 /** Mexe direto no banco, como faria um defeito de gravação. */
@@ -29,34 +38,103 @@ const editDb = (page: Page, slots: string[], value: unknown) =>
     [slots, value] as const,
   );
 
-test('produz com o app aberto e permite recolher à mão', async ({ page }) => {
+test('constrói pela lista, espera a obra e recolhe a produção', async ({ page }) => {
   await open(page, T0);
-  const warehouse = page.getByRole('article', { name: 'Armazém' });
-  await warehouse.getByRole('button', { name: 'Pausar' }).click();
-  await page.clock.runFor(125_000);
-  await page.getByRole('article', { name: 'Cais de Pesca' }).getByRole('button', { name: 'Recolher 4' }).click();
-  expect(await stock(page, 'fish')).toBe(4);
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Floresta Livre/ }).first().click();
+  await page.getByRole('button', { name: 'Construir Lenhador' }).click();
+  await expect(page.getByRole('region', { name: 'Lenhador' })).toContainText('Em obra');
+  expect(await stock(page, 'wood')).toBe(25);
+
+  await page.clock.runFor(3 * 60_000);
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Lenhador/ }).click();
+  await page.getByRole('button', { name: 'Recolher 3' }).click();
+  expect(await stock(page, 'wood')).toBe(28);
+});
+
+test('explica por que não dá para construir', async ({ page }) => {
+  await open(page, T0);
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Planície Livre/ }).first().click();
+  const bakery = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Padaria' }) });
+  await expect(bakery).toContainText('Faltam recursos');
+  await expect(bakery.getByRole('button')).toBeDisabled();
+  await page.getByRole('button', { name: 'Construir Campo de Trigo' }).click();
+
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Floresta Coberto/ }).first().click();
+  await expect(page.getByText('já está ocupada')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Limpar lote' })).toBeDisabled();
+});
+
+test('demolir pede confirmação e devolve parte do custo', async ({ page }) => {
+  await open(page, T0);
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Cais de Pesca/ }).click();
+  await page.getByRole('button', { name: 'Demolir' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('10 madeiras');
+  await dialog.getByRole('button', { name: 'Demolir' }).click();
+  expect(await stock(page, 'wood')).toBe(50);
+});
+
+test('o mapa responde ao toque', async ({ page }) => {
+  await page.goto('./');
+  const map = page.getByTestId('map');
+  await expect(map).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+  const box = (await map.boundingBox())!;
+  // A câmera começa em (700, 640) do mapa; o lote p4 fica em (750, 630).
+  const scale = Math.max(Math.min(0.8, Math.max(box.width / 1440, (0.375 * box.height) / 1080)), Math.min(0.85, box.width / 640));
+  const at = { x: box.width / 2 + 50 * scale, y: box.height / 2 - 10 * scale };
+  await map.click({ position: at });
+  await expect(page.getByRole('region', { name: 'Lote: Planície' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fechar' }).click();
+  await expect(page.getByRole('region', { name: 'Lote: Planície' })).toBeHidden();
+
+  // Arrastar não pode ser confundido com toque.
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x - 80, at.y - 40, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByRole('region')).toHaveCount(0);
 });
 
 test('continua produzindo com o app fechado', async ({ page, context }) => {
   await open(page, T0);
-  await page.clock.runFor(1000);
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Floresta Livre/ }).first().click();
+  await page.getByRole('button', { name: 'Construir Lenhador' }).click();
+  await expect(page.getByText('Em obra')).toBeVisible();
   await page.close();
 
   const later = await context.newPage();
   await open(later, T0.getTime() + 8 * HOUR);
   const summary = later.getByRole('dialog', { name: 'Enquanto você esteve fora' });
-  await expect(summary).toContainText('Pão');
+  await expect(summary).toContainText('Obras concluídas: Lenhador');
   await expect(summary).toContainText('O que ficou parado');
   await summary.getByRole('button', { name: 'Entendi' }).click();
   await expect(summary).toBeHidden();
-  expect(await stock(later, 'fish')).toBe(500);
+  await show(later, 'Vila');
+  await later.getByRole('button', { name: 'Recolher tudo' }).click();
+  expect(await stock(later, 'fish')).toBe(20);
+});
+
+test('um save do M1 abre com a vila que tinha', async ({ page }) => {
+  await open(page, T0);
+  await show(page, 'Ajustes');
+  await page.locator('input[type=file]').setInputFiles('tests/fixtures/save-v1.json');
+  await page.getByRole('button', { name: 'Usar este save' }).click();
+  await show(page, 'Vila');
+  for (const name of [/^Moinho/, /^Padaria/, /^Armazém/]) await expect(page.getByRole('button', { name })).toBeVisible();
 });
 
 test('exporta, importa e desfaz a importação', async ({ page }) => {
   await open(page, T0);
-  await page.clock.runFor(10 * 60_000);
-  const before = await stock(page, 'fish');
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Pegar madeira/ }).click();
+  const before = await stock(page, 'wood');
+  await show(page, 'Ajustes');
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar save' }).click();
   const path = await (await downloading).path();
@@ -66,18 +144,20 @@ test('exporta, importa e desfaz a importação', async ({ page }) => {
   await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await expect(page.getByRole('alert')).toContainText('não é um save');
 
-  await page.clock.runFor(10 * 60_000);
-  const advanced = await stock(page, 'fish');
+  await show(page, 'Vila');
+  await page.getByRole('button', { name: /^Pegar madeira/ }).click();
+  const advanced = await stock(page, 'wood');
   expect(advanced).toBeGreaterThan(before);
 
-  // Uma vila recém-criada, salva "agora", para não receber tempo offline.
   const save = JSON.parse(await readFile(path, 'utf8'));
   save.savedAt = await page.evaluate(() => Date.now());
+  await show(page, 'Ajustes');
   await input.setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) });
   await page.getByRole('button', { name: 'Usar este save' }).click();
-  await expect.poll(() => stock(page, 'fish')).toBe(before);
+  await expect.poll(() => stock(page, 'wood')).toBe(before);
+  await show(page, 'Ajustes');
   await page.getByRole('button', { name: 'Voltar ao save anterior' }).click();
-  await expect.poll(() => stock(page, 'fish')).toBe(advanced);
+  await expect.poll(() => stock(page, 'wood')).toBe(advanced);
 });
 
 test('recupera uma cópia quando o save atual está danificado', async ({ page, context }) => {
@@ -90,7 +170,9 @@ test('recupera uma cópia quando o save atual está danificado', async ({ page, 
   await helper.close();
   const again = await context.newPage();
   await open(again, T0.getTime() + 61_000);
-  await expect(again.getByRole('alert')).toContainText('recuperamos uma cópia');
+  // Primeiro o resumo da ausência, depois o aviso.
+  await again.getByRole('button', { name: 'Entendi' }).click();
+  await expect(again.getByRole('dialog')).toContainText('recuperamos uma cópia');
 });
 
 test('não sobrescreve um save de versão mais nova', async ({ page, context }) => {
@@ -109,6 +191,6 @@ test('só uma aba joga por vez', async ({ page, context }) => {
   const second = await context.newPage();
   await second.goto('./');
   await second.getByRole('button', { name: 'Jogar aqui' }).click();
-  await expect(second.getByRole('heading', { name: 'Estoque da ilha' })).toBeVisible();
+  await expect(tab(second, 'Vila')).toBeVisible();
   await expect(page.getByText('aberto em outra aba')).toBeVisible();
 });

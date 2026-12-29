@@ -45,6 +45,11 @@ export function AbsenceDialog({ absence }: { absence: CatchUp }) {
       <p>{t.away(formatDuration(absence.elapsedMs / 1000))}</p>
       {absence.discardedMs > 0 && <p>{t.capped(formatDuration(OFFLINE_LIMIT_MS / 1000))}</p>}
       {entries(report.produced).length === 0 && <p>{t.nothing}</p>}
+      {report.built.length > 0 && (
+        <p>
+          <strong>{t.built}:</strong> {report.built.map((type) => buildingDef(type).name).join(', ')}
+        </p>
+      )}
       <AmountList title={t.produced} amounts={report.produced} />
       <AmountList title={t.consumed} amounts={report.consumed} />
       {stopped.length > 0 && (

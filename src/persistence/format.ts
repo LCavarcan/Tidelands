@@ -1,19 +1,21 @@
 import { z } from 'zod';
 import { BUILDING_TYPE_IDS } from '../content/buildings';
-import { ISLAND_IDS } from '../content/islands';
+import { ISLAND_IDS, LOT_IDS } from '../content/islands';
 import { NATURAL_STOCK_IDS } from '../content/nature';
 import { RESOURCE_IDS } from '../content/resources';
 import type { GameState } from '../engine/core/state';
+import { addLots } from './migrations';
 
 const FORMAT = 'tidelands-save';
 /** Ao mudar o formato: some 1, adicione a migração e guarde um save antigo em tests/fixtures. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const quantity = z.int().nonnegative();
 const amounts = z.partialRecord(z.enum(RESOURCE_IDS), quantity);
 
 const gameState: z.ZodType<GameState> = z.object({
   step: quantity,
+  nextBuildingId: z.int().positive(),
   islands: z
     .array(
       z.object({
@@ -25,6 +27,8 @@ const gameState: z.ZodType<GameState> = z.object({
             z.object({
               id: z.string().min(1).max(40),
               type: z.enum(BUILDING_TYPE_IDS),
+              lot: z.enum(LOT_IDS),
+              construction: quantity.nullable(),
               paused: z.boolean(),
               progress: quantity.nullable(),
               input: amounts,
@@ -32,20 +36,23 @@ const gameState: z.ZodType<GameState> = z.object({
             }),
           )
           .max(1000),
+        clearing: z.partialRecord(z.enum(LOT_IDS), quantity),
+        driftwood: z.object({ pieces: quantity, steps: quantity }),
       }),
     )
     .min(1),
 });
+
+const unique = (values: string[]) => new Set(values).size === values.length;
 
 const saveFile = z.object({
   format: z.literal(FORMAT),
   version: z.literal(SAVE_VERSION),
   savedAt: quantity,
   carryMs: quantity,
-  state: gameState.refine((s) => {
-    const ids = s.islands.flatMap((i) => i.buildings.map((b) => b.id));
-    return new Set(ids).size === ids.length;
-  }, 'ids de prédios repetidos'),
+  state: gameState
+    .refine((s) => unique(s.islands.flatMap((i) => i.buildings.map((b) => b.id))), 'ids de prédios repetidos')
+    .refine((s) => s.islands.every((i) => unique(i.buildings.map((b) => b.lot))), 'dois prédios no mesmo lote'),
 });
 
 export type SaveFile = z.infer<typeof saveFile>;
@@ -53,7 +60,7 @@ type RawSave = Record<string, unknown>;
 export type Migrations = Record<number, (save: RawSave) => RawSave>;
 
 /** A chave é a versão de origem; cada migração leva à seguinte. */
-const migrations: Migrations = {};
+const migrations: Migrations = { 1: addLots };
 
 /** Só aplica migrações; o resultado ainda precisa ser validado. */
 export function migrate(save: RawSave, steps: Migrations, target: number): RawSave {

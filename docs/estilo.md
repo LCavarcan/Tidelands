@@ -1,6 +1,6 @@
 # Guia de estilo da arte
 
-Situação: **proposta**, com três prédios de amostra aguardando aprovação.
+Situação: **aprovado** em 29/12/2026.
 
 Os prédios são gerados por `npm run art` (`tools/art`) em `src/assets/buildings`. Não edite os SVGs à mão.
 
@@ -10,7 +10,7 @@ Os prédios são gerados por `npm run art` (`tools/art`) em `src/assets/building
 - **Pintura:** cores chapadas com pinceladas curtas e translúcidas. Sem filtros de SVG, que saem borrados no Safari.
 - **Cantos:** sempre arredondados; nada perfeitamente repetido (telhas e tábuas variam de tom).
 - **Silhueta:** cada prédio tem um elemento só seu, legível a 56 px.
-- **Telhado indica a função:** coral para moradia e alimentos em terra, azul para o que vive do mar.
+- **Telhado indica a função:** coral para moradia e alimentos em terra, azul para o que vive do mar, palha para o trabalho com madeira, ardósia para armazenagem.
 - **Um sinal de vida por prédio:** flores, peixes no varal, sacos de farinha.
 
 Partes que o jogo controla levam `data-part`: `ground` (terreno sob o prédio), `light` (luz das janelas à noite), `sails` (pás do moinho) e `boat`.

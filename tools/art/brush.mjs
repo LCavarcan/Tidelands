@@ -8,6 +8,8 @@ export const C = {
   sea: '#3f93a0', seaLight: '#69b3ba', seaDark: '#2c7482', seaLine: '#1f5662',
   stone: '#d9cbb2', stoneLight: '#efe4cd', stoneDark: '#b7a68b', stoneLine: '#85755f',
   leaf: '#5e9c59', leafLight: '#86bb70', leafDark: '#437a49',
+  straw: '#dcb45c', strawLight: '#efd08a', strawDark: '#bd9142', strawLine: '#85622b',
+  slate: '#7d8c99', slateLight: '#a1aeb7', slateDark: '#5f6f7d', slateLine: '#434f5b',
   earth: '#d8bd85', water: '#7fd1c7', foam: '#e9fbf4', ink: '#3a3f45', cream: '#fff8e7', light: '#ffd873',
 };
 
@@ -84,7 +86,11 @@ export function planks(q, count, tones, edge, rnd, across = false) {
 }
 
 /** Casa em vista 3/4: frente com empena de `a` a `b`, lateral de `b` a `c`. */
-export function house({ a, b, c, h, g, roof, rnd, rows = 5, cols = 7 }) {
+export const plaster = { face: C.wall, shade: C.wallShade, line: C.wallLine };
+export const timber = { face: C.woodLight, shade: C.wood, line: C.woodLine };
+export const brick = { face: C.stoneLight, shade: C.stone, line: C.stoneLine };
+
+export function house({ a, b, c, h, g, roof, rnd, rows = 5, cols = 7, wall = plaster }) {
   const up = [0, -h], depth = sub(c, b);
   const [a1, b1, c1] = [a, b, c].map((q) => add(q, up));
   const apex = add(mix(a1, b1, 0.5), [0, -g]);
@@ -95,10 +101,10 @@ export function house({ a, b, c, h, g, roof, rnd, rows = 5, cols = 7 }) {
   const eave = (o, s) => add(o, s, drop);
   const plane = [ridgeF, ridgeB, eave(ridgeB, slope), eave(ridgeF, slope)];
   const walls =
-    poly([a1, apex, b1, b, a], C.wall, C.wallLine) + wash(front, '#ffffff', 5, rnd, 6, 0.55) + wash(front, C.wallShade, 5, rnd, 5, 0.35) +
-    poly(side, C.wallShade, C.wallLine) + wash(side, C.wallLine, 6, rnd, 5, 0.16) + wash(side, C.wall, 4, rnd, 5, 0.3) +
+    poly([a1, apex, b1, b, a], wall.face, wall.line) + wash(front, '#ffffff', 5, rnd, 6, wall === plaster ? 0.55 : 0.2) + wash(front, wall.shade, 5, rnd, 5, 0.35) +
+    poly(side, wall.shade, wall.line) + wash(side, wall.line, 6, rnd, 5, 0.16) + wash(side, wall.face, 4, rnd, 5, 0.3) +
     // sombra do beiral sobre a parede
-    poly(patch(side, 0, 0, 1, 0.24), C.wallLine) .replace('/>', ' opacity=".35"/>');
+    poly(patch(side, 0, 0, 1, 0.24), wall.line) .replace('/>', ' opacity=".35"/>');
   const top =
     tiles(plane, rows, cols, [roof.mid, roof.mid, roof.light, roof.dark], roof.line, rnd) +
     line([eave(ridgeF, slopeL), ridgeF, eave(ridgeF, slope)], roof.line, 11) +
@@ -141,6 +147,26 @@ export function grass(points) {
   return points.map(([x, y]) => curve([x, y], [x - 1, y - 5], [x - 5, y - 8], C.leafDark, 2) + curve([x, y], [x + 1, y - 7], [x + 1, y - 10], C.leaf, 2) + curve([x, y], [x + 2, y - 4], [x + 6, y - 7], C.leafDark, 2)).join('');
 }
 
+/** Tora deitada, com o corte virado para a esquerda. */
+export const log = (x, y, len, r = 6) => line([[x, y], [x + len, y - len * 0.33]], C.woodLine, r * 2 + 3) + line([[x, y], [x + len, y - len * 0.33]], C.wood, r * 2 - 1.5) +
+  line([[x + 6, y - 4], [x + len - 2, y - len * 0.33 - 2]], C.woodLight, 2.2, 0.6) + oval(x, y, r * 0.95, r * 1.1, C.woodLight, C.woodLine, 2) + oval(x, y, r * 0.4, r * 0.48, C.wood);
+
+export function rock(x, y, s, rnd) {
+  const j = () => (rnd() - 0.5) * 5 * s;
+  const top = [[-16 * s + j(), -14 * s + j()], [-4 * s + j(), -24 * s + j()], [11 * s + j(), -20 * s + j()], [19 * s + j(), -8 * s]].map((q) => add(q, [x, y]));
+  const [a, b, c, d] = top, l = [x - 21 * s, y - 1 * s], m = [x - 2 * s, y + 4 * s], r = [x + 21 * s, y];
+  const mid = [x + 1 * s, y - 13 * s];
+  return poly([l, a, b, c, d, r, m], C.stone, C.stoneLine, 2.6) + poly([a, b, c, mid], C.stoneLight) + poly([mid, c, d, r, m], C.stoneDark) +
+    `<path d="M${[l, a, b, c, d, r, m].map(p).join('L')}z" fill="none" stroke="${C.stoneLine}" stroke-width="2.6" stroke-linejoin="round"/>`;
+}
+
+export const block = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">` + poly([[-14, -16], [4, -11], [4, 6], [-14, 0]], C.stoneLight, C.stoneLine, 2) +
+  poly([[4, -11], [16, -16], [16, 0], [4, 6]], C.stoneDark, C.stoneLine, 2) + poly([[-14, -16], [-2, -21], [16, -16], [4, -11]], C.cream, C.stoneLine, 2) + '</g>';
+
+export const crate = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">` + poly([[-14, -18], [4, -12], [4, 7], [-14, 1]], C.wood, C.woodLine, 2.2) +
+  poly([[4, -12], [16, -18], [16, 1], [4, 7]], C.woodDark, C.woodLine, 2.2) + poly([[-14, -18], [-2, -23], [16, -18], [4, -12]], C.woodLight, C.woodLine, 2.2) +
+  line([[-12, -15], [2, 4]], C.woodLine, 1.8, 0.7) + line([[6, 3], [14, -14]], C.woodLine, 1.8, 0.7) + '</g>';
+
 export const SIZE = 260;
-export const svg = (title, body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}"><title>${title}</title>${body}</svg>\n`;
+export const svg = (title, body, w = SIZE, h = w) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${title}</title>${body}</svg>\n`;

@@ -1,3 +1,5 @@
+import { stepConstruction } from '../systems/construction';
+import { stepDriftwood } from '../systems/driftwood';
 import { stepEnvironment } from '../systems/environment';
 import { stepProduction } from '../systems/production';
 import { stepHauling } from '../systems/storage';
@@ -11,6 +13,8 @@ export function advance(previous: GameState, steps: number): { state: GameState;
   for (let i = 0; i < steps; i++) {
     for (const island of state.islands) {
       stepEnvironment(island);
+      stepDriftwood(island);
+      stepConstruction(island, report);
       stepProduction(island, report);
       stepHauling(island);
     }
