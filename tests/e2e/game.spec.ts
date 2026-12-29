@@ -22,6 +22,11 @@ async function open(page: Page, at: Date | number) {
   await expect(tab(page, 'Vila')).toBeVisible();
 }
 
+/** Avança em saltos menores que um minuto, para o jogo não tratar como ausência. */
+async function pass(page: Page, minutes: number) {
+  for (let left = minutes * 60; left > 0; left -= 50) await page.clock.fastForward(Math.min(left, 50) * 1000);
+}
+
 /** Mexe direto no banco, como faria um defeito de gravação. */
 const editDb = (page: Page, slots: string[], value: unknown) =>
   page.evaluate(
@@ -46,7 +51,7 @@ test('constrói pela lista, espera a obra e recolhe a produção', async ({ page
   await expect(page.getByRole('region', { name: 'Lenhador' })).toContainText('Em obra');
   expect(await stock(page, 'wood')).toBe(25);
 
-  await page.clock.runFor(3 * 60_000);
+  await pass(page, 3);
   await show(page, 'Vila');
   await page.getByRole('button', { name: /^Lenhador/ }).click();
   await page.getByRole('button', { name: 'Recolher 3' }).click();
@@ -125,11 +130,14 @@ test('continua produzindo com o app fechado', async ({ page, context }) => {
   expect(fish).toBeLessThanOrEqual(20);
 });
 
-/** Abre uma vila adiantada, como se tivesse sido salva agora. */
+/** Abre uma vila adiantada, como se tivesse sido salva agora, com o relógio parado para as contas serem exatas. */
 async function openTown(page: Page, change: (state: any) => void = () => {}) {
   await open(page, T0);
   const save = JSON.parse(await readFile('tests/fixtures/save-v3.json', 'utf8'));
-  save.savedAt = T0.getTime() + 5_000;
+  const now = T0.getTime() + 55_000;
+  await page.clock.pauseAt(now);
+  save.savedAt = now;
+  save.carryMs = 0;
   change(save.state);
   await show(page, 'Ajustes');
   await page.locator('input[type=file]').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) });
@@ -180,7 +188,7 @@ test('melhora um prédio, cancela e recebe tudo de volta', async ({ page }) => {
   await show(page, 'Vila');
   await page.getByRole('button', { name: /^Cabana/ }).first().click();
   await page.getByRole('button', { name: 'Melhorar para o nível 2' }).click();
-  await page.clock.runFor(4 * 60_000);
+  await pass(page, 4);
   await expect(page.getByRole('region', { name: 'Cabana' })).toContainText('Nível 2');
 });
 
@@ -239,7 +247,7 @@ test('exporta, importa e desfaz a importação', async ({ page }) => {
 
 test('recupera uma cópia quando o save atual está danificado', async ({ page, context }) => {
   await open(page, T0);
-  await page.clock.runFor(60_000);
+  await pass(page, 1);
   await page.close();
   const helper = await context.newPage();
   await helper.goto('./icon.svg');
