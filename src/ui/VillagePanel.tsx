@@ -34,7 +34,6 @@ export function VillagePanel() {
   const free = LOT_IDS.filter((lot) => !buildingOn(island, lot));
   return (
     <Sheet title={strings.nav.village}>
-      <p className="text-sm">{strings.stage}</p>
       <Button variant="primary" className="w-full" disabled={!waiting} onClick={() => dispatch({ type: 'collectAll' })}>
         {waiting ? t.collectAll : t.collectNone}
       </Button>

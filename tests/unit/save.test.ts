@@ -12,11 +12,12 @@ describe('formato do save', () => {
     expect(parseSaveText(JSON.stringify(save()))).toEqual({ ok: true, save: save() });
   });
 
-  it.each([1, 2])('save publicado na versão %i continua abrindo', (version) => {
+  it.each([1, 2, 3])('save publicado na versão %i continua abrindo', (version) => {
     const result = parseSaveText(readFileSync(`tests/fixtures/save-v${version}.json`, 'utf8'));
     if (!result.ok) throw new Error(result.error);
-    expect(result.save.state.step).toBe(500);
-    expect(advance(result.save.state, 100).state.step).toBe(600);
+    const { step } = result.save.state;
+    expect(step).toBeGreaterThan(0);
+    expect(advance(result.save.state, 100).state.step).toBe(step + 100);
   });
 
   it('o save do M1 mantém estoque e prédios', () => {

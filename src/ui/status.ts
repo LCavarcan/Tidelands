@@ -5,8 +5,9 @@ import { RESOURCES, type Amounts, type ResourceId } from '../content/resources';
 import type { BuildingState, IslandState } from '../engine/core/state';
 import { entries, FULL_SPEED, STEP_SECONDS } from '../engine/core/units';
 import { extractionSpeed } from '../engine/systems/environment';
+import { assignWorkers } from '../engine/systems/workforce';
 import { blockReason, recipeOf } from '../engine/systems/production';
-import { formatDuration } from './format';
+import { formatCycle, formatDuration } from './format';
 import { describeBlock, strings } from './strings';
 
 const t = strings.buildings;
@@ -18,28 +19,38 @@ export const listAmounts = (amounts: Amounts) =>
     .map(([id, qty]) => `${qty} ${qty === 1 ? RESOURCES[id].name.toLowerCase() : RESOURCES[id].counted}`)
     .join(' + ');
 
-export const describeRecipe = (recipe: RecipeDef) => {
+/** `speed` 0 (sem equipe) mostra o tempo normal. */
+export const describeRecipe = (recipe: RecipeDef, speed = FULL_SPEED) => {
   const inputs = listAmounts(recipe.inputs);
-  return `${inputs && `${inputs} → `}${listAmounts(recipe.outputs)}, ${t.perCycle(formatDuration(recipe.durationSeconds))}`;
+  return `${inputs && `${inputs} → `}${listAmounts(recipe.outputs)}, ${t.perCycle(formatCycle((recipe.durationSeconds * FULL_SPEED) / (speed || FULL_SPEED)))}`;
 };
 
 export interface Status {
   stopped: boolean;
   text: string;
+  noWorkers?: boolean;
   /** Preenchido quando o problema é um insumo. */
   missing?: ResourceId;
 }
 
 export function statusOf(island: IslandState, building: BuildingState): Status {
-  if (building.construction !== null) return { stopped: false, text: strings.lot.building(stepsToTime(building.construction)) };
-  const def = buildingDef(building.type);
-  if (def.kind === 'warehouse') {
-    return building.paused ? { stopped: true, text: t.stoppedLine(describeBlock('paused')) } : { stopped: false, text: t.haulersWorking };
+  if (building.construction !== null) {
+    const text = building.upgrading ? strings.upgrade.working : strings.lot.building;
+    return { stopped: false, text: text(stepsToTime(building.construction)) };
   }
-  const reason = blockReason(island, building, def);
+  const def = buildingDef(building.type);
+  if (def.kind === 'house') return { stopped: false, text: t.inhabited };
+  if (def.kind === 'market') return { stopped: false, text: t.open };
+  const crew = assignWorkers(island).get(building.id) ?? 0;
+  if (def.kind === 'warehouse') {
+    const reason = building.paused ? 'paused' : crew === 0 ? 'noWorkers' : null;
+    if (!reason) return { stopped: false, text: t.haulersWorking };
+    return { stopped: true, text: t.stoppedLine(describeBlock(reason)), noWorkers: reason === 'noWorkers' };
+  }
+  const reason = blockReason(island, building, def, crew);
   if (reason) {
     const missing = reason.startsWith('missing:') ? (reason.slice('missing:'.length) as ResourceId) : undefined;
-    return { stopped: true, text: t.stoppedLine(describeBlock(reason)), missing };
+    return { stopped: true, text: t.stoppedLine(describeBlock(reason)), missing, noWorkers: reason === 'noWorkers' };
   }
   const source = recipeOf(def).extracts?.stock;
   const slowed = source && extractionSpeed(island, source) < FULL_SPEED;

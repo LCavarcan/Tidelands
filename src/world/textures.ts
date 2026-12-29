@@ -1,5 +1,5 @@
 import { CanvasSource, Texture } from 'pixi.js';
-import { buildingSvg, iconSvg, mapSvg, type BuildingArt } from '../art/sources';
+import { buildingSvg, iconSvg, mapSvg, walkerSvgs, type BuildingArt } from '../art/sources';
 import type { Point } from './camera';
 
 /** Desenhar o SVG em um canvas funciona igual em todos os navegadores, ao contrário de enviá-lo direto à placa. */
@@ -22,6 +22,8 @@ export interface BuildingTextures {
   /** Só as janelas acesas. */
   light: Texture | null;
   sails: { texture: Texture; hub: Point } | null;
+  /** Boca da chaminé. */
+  smoke: Point | null;
 }
 
 const SAILS_SIZE = 180;
@@ -33,10 +35,12 @@ async function loadBuilding(id: BuildingArt, resolution: number): Promise<Buildi
   const lights = [...root.querySelectorAll('[data-part=light]')].map((el) => el.innerHTML).join('');
   const sails = root.querySelector('[data-part=sails]');
   const hub = sails?.getAttribute('data-hub')?.split(' ').map(Number);
+  const smoke = root.querySelector('[data-smoke]')?.getAttribute('data-smoke')?.split(' ').map(Number);
   const sailsBody = sails?.innerHTML;
   sails?.remove();
   const half = SAILS_SIZE / 2;
   return {
+    smoke: smoke ? { x: smoke[0]!, y: smoke[1]! } : null,
     body: await rasterize(root.outerHTML, resolution),
     light: lights ? await rasterize(wrap(lights, '0 0 260 260', 260), 1) : null,
     sails:
@@ -63,6 +67,7 @@ export class TextureStore {
     return remember(this.icons, id, () => rasterize(iconSvg(id), 2));
   }
   island = () => rasterize(mapSvg.home, 1.5);
+  walkers = () => Promise.all(walkerSvgs.map((svg) => rasterize(svg, 2)));
   driftwood = () => rasterize(mapSvg.driftwood, 2);
 }
 

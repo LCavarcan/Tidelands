@@ -1,15 +1,15 @@
 import { create } from 'zustand';
+import type { GoalId } from '../content/goals';
 import { applyCommand, type Command } from '../engine/core/commands';
 import { newGame, type GameState } from '../engine/core/state';
 import { SaveDatabase } from '../persistence/database';
 import { exportJson } from '../persistence/files';
 import { createSave, type SaveFile } from '../persistence/format';
-import { catchUp, type CatchUp, type Timeline } from './clock';
+import { AWAY_AFTER_MS, catchUp, type CatchUp, type Timeline } from './clock';
 import { acquireTabLock } from './tabLock';
 
 const TICK_MS = 1000;
 const AUTOSAVE_MS = 15_000;
-const SUMMARY_AFTER_MS = 60_000;
 
 export type Phase =
   | { kind: 'loading' }
@@ -22,6 +22,8 @@ interface GameStore {
   game: GameState;
   /** Resumo da última ausência, até ser dispensado. */
   absence: CatchUp | null;
+  /** Objetivos concluídos com o jogo aberto, até o aviso sumir. */
+  goalsReached: GoalId[];
   recoveredFromBackup: boolean;
   /** Falso quando o aparelho não está gravando o progresso. */
   saving: boolean;
@@ -32,6 +34,7 @@ export const useGame = create<GameStore>(() => ({
   phase: { kind: 'loading' },
   game: newGame(),
   absence: null,
+  goalsReached: [],
   recoveredFromBackup: false,
   saving: true,
   canUndoImport: false,
@@ -56,8 +59,9 @@ function tick(): void {
   const result = catchUp(timeline, Date.now());
   timeline = result.timeline;
   if (result.report.steps === 0) return;
-  const away = result.elapsedMs >= SUMMARY_AFTER_MS;
-  set({ game: timeline.state, ...(away && { absence: result }) });
+  const away = result.elapsedMs >= AWAY_AFTER_MS;
+  const { goals } = result.report;
+  set({ game: timeline.state, ...(away ? { absence: result } : goals.length > 0 && { goalsReached: goals }) });
 }
 
 /** Grava em fila, para um salvamento antigo nunca terminar depois de um novo. */
@@ -123,7 +127,7 @@ export async function startGame(takeOver = false): Promise<void> {
 }
 
 export function startNewGame(): void {
-  play({ state: newGame(), lastSeenAt: Date.now(), carryMs: 0 });
+  play({ state: newGame(Math.floor(Math.random() * 2 ** 32)), lastSeenAt: Date.now(), carryMs: 0 });
 }
 
 /** Devolve se o comando teve efeito. */
@@ -154,7 +158,7 @@ export async function importSave(save: SaveFile): Promise<void> {
     set({ canUndoImport: true });
   }
   stop({ kind: 'loading' });
-  set({ absence: null });
+  set({ absence: null, goalsReached: [] });
   play(toTimeline(save));
 }
 
@@ -164,6 +168,7 @@ export async function undoImport(): Promise<void> {
 }
 
 export const dismissAbsence = () => set({ absence: null });
+export const dismissGoals = () => set({ goalsReached: [] });
 export const dismissRecovery = () => set({ recoveredFromBackup: false });
 
 document.addEventListener('visibilitychange', () => {

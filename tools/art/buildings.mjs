@@ -1,7 +1,7 @@
 // Gera src/assets/buildings/*.svg. Rode com: npm run art
 import { writeFile } from 'node:fs/promises';
 import {
-  C, add, at, barrel, block, brick, bush, crate, curve, door, grass, house, line, lit, log, mix, oval, part, patch, path, planks, poly, random, rock, sack, svg, timber, wash, windowOn,
+  C, add, at, barrel, block, brick, bush, crate, curve, door, grass, house, line, lit, log, mix, oval, part, patch, path, planks, plaster, poly, random, rock, sack, svg, timber, wash, windowOn,
 } from './brush.mjs';
 
 const roofs = {
@@ -30,7 +30,7 @@ function hut() {
     door(patch(h.front, 0.3, 0.42, 0.68, 1), rnd) + windowOn(win) +
     poly([add(box, [-14, 4]), add(box, [14, -4]), add(box, [14, 3]), add(box, [-14, 11])], C.wood, C.woodLine, 2) +
     flowers.map(([dx, tone]) => oval(box[0] + dx, box[1] + 1 - dx * 0.3, 3.6, 3.6, C.leaf) + oval(box[0] + dx, box[1] - 2 - dx * 0.3, 2.9, 2.9, tone)).join('') +
-    h.top + chimney +
+    h.top + chimney + `<g data-smoke="${(cx + 1).toFixed(0)} ${(cy - 28).toFixed(0)}"/>` +
     // pedras do caminho e lenha
     oval(80, 212, 9, 4, C.stoneLight, C.stoneLine, 1.6) + oval(98, 221, 10, 4.4, C.stone, C.stoneLine, 1.6) +
     [[176, 208], [188, 205], [182, 198]].map(([x, y]) => oval(x, y, 6.4, 6, C.woodLight, C.woodLine, 2.2) + oval(x, y, 2.8, 2.6, C.wood)).join('') +
@@ -182,7 +182,7 @@ function bakery() {
     [[172, 158], [186, 146], [206, 150], [216, 168], [168, 180], [224, 184], [198, 138]].map(([x, y]) => line([[x, y], [x + 9, y - 1.5]], C.coralLine, 3, 0.4)).join('') +
     path('M176 206L176 184Q190 164 206 182L206 205Q190 210 176 206z', '#4a332b', C.coralLine, 2.6) + path('M182 205Q180 194 186 190Q188 196 192 184Q200 192 199 204Q190 208 182 205z', C.light) + path('M187 206Q187 198 192 194Q196 200 194 206z', C.coral) +
     lit(path('M178 205L178 186Q190 168 204 184L204 204Q190 208 178 205z', C.light).replace('/>', ' opacity=".7"/>'));
-  return svg('Padaria', lotWith('M40 186L98 210L190 184L174 168z') + h.walls + door(patch(h.front, 0.3, 0.44, 0.7, 1), rnd) + windowOn(win) + stripes + h.top + oven +
+  return svg('Padaria', lotWith('M40 186L98 210L190 184L174 168z') + h.walls + door(patch(h.front, 0.3, 0.44, 0.7, 1), rnd) + windowOn(win) + stripes + h.top + oven + '<g data-smoke="196 88"/>' +
     poly([[104, 214], [128, 221], [158, 211], [134, 204]], C.woodLight, C.woodLine, 2.2) + poly([[104, 214], [128, 221], [128, 230], [104, 222]], C.wood, C.woodLine, 2.2) + poly([[128, 221], [158, 211], [158, 220], [128, 230]], C.woodDark, C.woodLine, 2.2) +
     loaf(122, 212) + loaf(138, 212) + loaf(131, 206) + bush(38, 194, 0.75, rnd) + grass([[70, 214], [178, 222]]));
 }
@@ -196,6 +196,69 @@ function warehouse() {
   return svg('Armazém', lotWith('M42 184L120 214L232 178L214 162z') + h.walls + leaf(0, 0.5) + leaf(0.5, 1) + oval(cx, cy, 8, 8.5, '#5d8d98', C.woodLine, 2.8) + lit(oval(cx, cy, 7, 7.5, C.light)) +
     windowOn(patch(h.side, 0.2, 0.36, 0.38, 0.66)) + windowOn(patch(h.side, 0.6, 0.36, 0.78, 0.66)) + h.top +
     crate(172, 214, 1.05) + crate(202, 206, 1.05) + crate(187, 190, 0.95) + barrel(222, 214, 0.9) + sack(146, 226, 0.95) + grass([[52, 200], [74, 212]]));
+}
+
+/** Plataforma sobre estacas, para os prédios que ficam na água. */
+function quay(rnd) {
+  const deck = [[42, 172], [128, 142], [226, 176], [136, 212]];
+  const [tl, , br, bl] = deck, down = [0, 9];
+  const post = (x, y) => line([[x, y], [x, y + 24]], C.woodLine, 9.5) + line([[x, y], [x, y + 24]], C.wood, 5.5) + curve([x - 9, y + 24], [x, y + 29], [x + 9, y + 24], C.foam, 2.4, 0.9);
+  return part('ground', path('M18 186Q22 148 74 140Q150 122 214 146Q254 166 244 206Q222 246 130 246Q36 244 18 186z', C.water) + path('M50 186L138 226L232 188L214 214L140 236z', C.seaDark, null, 0, ' opacity=".25"')) +
+    curve([26, 222], [38, 216], [50, 222], C.foam, 2.6, 0.8) + curve([190, 226], [204, 220], [218, 226], C.foam, 2.6, 0.8) + post(90, 196) + post(182, 196) + post(...tl) +
+    planks(deck, 12, [C.wood, C.woodLight, C.wood, C.woodDark], C.woodLine, rnd, true) + poly([tl, bl, add(bl, down), add(tl, down)], C.woodDark, C.woodLine, 2.4) + poly([bl, br, add(br, down), add(bl, down)], C.wood, C.woodLine, 2.4) + post(...bl) + post(...br);
+}
+
+function smokehouse() {
+  const rnd = random(83);
+  const h = house({ a: [68, 176], b: [118, 196], c: [178, 174], h: 50, g: 40, roof: roofs.sea, rnd, rows: 5, cols: 6, wall: timber });
+  const [cx, cy] = mix(h.ridgeF, h.ridgeB, 0.5);
+  const vent = poly([[cx - 11, cy - 16], [cx + 3, cy - 11], [cx + 3, cy + 9], [cx - 11, cy + 4]], C.wood, C.woodLine, 2.2) + poly([[cx + 3, cy - 11], [cx + 14, cy - 15], [cx + 14, cy + 4], [cx + 3, cy + 9]], C.woodDark, C.woodLine, 2.2) +
+    poly([[cx - 15, cy - 16], [cx + 1, cy - 27], [cx + 18, cy - 17], [cx + 3, cy - 9]], C.sea, C.seaLine, 2.4);
+  const fish = (x, y) => path(`M${x} ${y}q-6 8 0 16q6 -8 0 -16z`, '#c98a4b', C.strawLine, 1.8) + path(`M${x} ${y + 14}l-4 7l8 0z`, '#c98a4b', C.strawLine, 1.8);
+  return svg('Defumadouro', quay(rnd) + h.walls + door(patch(h.front, 0.28, 0.42, 0.72, 1), rnd) + [0.2, 0.42, 0.64].map((u) => poly(patch(h.side, u, 0.42, u + 0.12, 0.8), '#6a4a34', C.woodLine, 2) + lit(poly(patch(h.side, u, 0.42, u + 0.12, 0.8), '#ff9d4d'))).join('') + h.top + vent +
+    `<g data-smoke="${cx.toFixed(0)} ${(cy - 28).toFixed(0)}"/>` + line([[172, 206], [172, 172]], C.woodLine, 5.5) + line([[172, 206], [172, 172]], C.woodLight, 2.8) + line([[214, 190], [214, 156]], C.woodLine, 5.5) + line([[214, 190], [214, 156]], C.woodLight, 2.8) + line([[172, 174], [214, 158]], C.ink, 1.8) + fish(182, 171) + fish(193, 167) + fish(204, 163) +
+    log(88, 206, 28, 5.5) + log(96, 211, 28, 5.5) + barrel(150, 208, 0.8));
+}
+
+function ropery() {
+  const rnd = random(89);
+  const h = house({ a: [48, 176], b: [92, 194], c: [196, 160], h: 36, g: 32, roof: roofs.sea, rnd, rows: 4, cols: 10, wall: plaster });
+  const coil = (x, y, s) => [0, 1, 2, 3].map((i) => oval(x, y - i * 5 * s, 17 * s, 7.5 * s, i % 2 ? C.strawLight : C.straw, C.strawLine, 2)).join('') + oval(x, y - 16 * s, 7 * s, 3 * s, C.strawDark, C.strawLine, 1.6);
+  const wheel = oval(203, 170, 17, 18, 'none', C.woodLine, 6.5) + oval(203, 170, 17, 18, 'none', C.woodLight, 3) + [0, 1, 2].map((i) => { const a = (i * Math.PI) / 3 + 0.3; return line([[203 - Math.cos(a) * 16, 170 - Math.sin(a) * 17], [203 + Math.cos(a) * 16, 170 + Math.sin(a) * 17]], C.woodLine, 2.6); }).join('') + oval(203, 170, 4, 4, C.wood, C.woodLine, 2);
+  return svg('Cordoaria', quay(rnd) + h.walls + door(patch(h.front, 0.26, 0.4, 0.74, 1), rnd) + windowOn(patch(h.side, 0.16, 0.4, 0.3, 0.76)) + windowOn(patch(h.side, 0.42, 0.4, 0.56, 0.76)) + windowOn(patch(h.side, 0.68, 0.4, 0.82, 0.76)) + h.top +
+    line([[203, 188], [203, 170]], C.woodLine, 6) + wheel + curve([190, 176], [170, 196], [150, 196], C.strawDark, 4.5) + curve([190, 176], [170, 196], [150, 196], C.strawLight, 2) + coil(142, 206, 0.95) + coil(106, 206, 0.8));
+}
+
+function flaxField() {
+  const rnd = random(8);
+  const soil = [[34, 178], [132, 140], [230, 180], [130, 226]];
+  let furrows = '', plants = '';
+  for (let i = 1; i < 6; i++) furrows += line([at(soil, i / 6, 0.03), at(soil, i / 6, 0.97)], C.woodDark, 3, 0.45);
+  const spots = [];
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 8; k++) spots.push(at(soil, 0.09 + i * 0.165, 0.1 + k * 0.115));
+  spots.sort((a, b) => a[1] - b[1]);
+  for (const [x, y] of spots) for (const dx of [-5, 0, 5]) {
+    const tx = x + dx + (rnd() - 0.5) * 4, ty = y - 19 - rnd() * 8;
+    plants += curve([x + dx * 0.4, y], [x + dx * 0.6, y - 10], [tx, ty], dx ? C.leaf : C.leafDark, 2) + (rnd() > 0.25 ? oval(tx, ty, 3.6, 3.2, '#8fb8e8', '#4f78b4', 1.2) + oval(tx, ty, 1.1, 1.1, C.light) : oval(tx, ty, 2.2, 2.4, C.leafLight));
+  }
+  const sheaf = (x, y) => path(`M${x - 9} ${y}Q${x - 3} ${y - 14} ${x - 11} ${y - 30}L${x + 11} ${y - 30}Q${x + 3} ${y - 14} ${x + 9} ${y}z`, C.strawLight, C.strawLine, 2.2) + line([[x - 5, y - 14], [x + 5, y - 14]], C.coral, 3.4) + line([[x, y - 18], [x - 4, y - 28]], C.strawDark, 1.6) + line([[x + 1, y - 18], [x + 5, y - 28]], C.strawDark, 1.6);
+  return svg('Campo de Linho', part('ground', path('M22 180Q80 138 132 130Q190 144 240 180Q190 222 130 238Q70 222 22 180z', C.earth)) + poly(soil, '#a9774a', C.woodLine, 2.4) + furrows + plants + sheaf(196, 214) + sheaf(214, 207) + sheaf(206, 221) + grass([[62, 206], [76, 214]]));
+}
+
+function market() {
+  const rnd = random(101);
+  const stall = (x, y, tone, dark) => {
+    const pole = (px, py, top) => line([[px, py], [px, top]], C.woodLine, 6) + line([[px, py], [px, top]], C.woodLight, 3);
+    const awn = [[x - 6, y - 78], [x + 44, y - 94], [x + 66, y - 66], [x + 12, y - 48]];
+    let cloth = '';
+    for (let i = 0; i < 6; i++) { const q = patch(awn, i / 6, 0, (i + 1) / 6, 1), m = mix(q[2], q[3], 0.5); cloth += path(`M${q[0].join(' ')}L${q[1].join(' ')}L${q[2].join(' ')}Q${m[0]} ${m[1] + 9} ${q[3].join(' ')}z`.replace(/(\d+\.\d)\d+/g, '$1'), i % 2 ? C.cream : tone, dark, 2); }
+    return pole(x, y - 14, y - 76) + pole(x + 46, y - 28, y - 90) + poly([[x, y - 24], [x + 46, y - 38], [x + 62, y - 26], [x + 14, y - 10]], C.woodLight, C.woodLine, 2.4) + poly([[x + 14, y - 10], [x + 62, y - 26], [x + 62, y - 4], [x + 14, y + 12]], C.wood, C.woodLine, 2.4) + poly([[x, y - 24], [x + 14, y - 10], [x + 14, y + 12], [x, y - 2]], C.woodDark, C.woodLine, 2.4) +
+      pole(x + 14, y + 12, y - 50) + pole(x + 62, y - 4, y - 66) + cloth;
+  };
+  const goods = (x, y, tones) => tones.map((t, i) => oval(x + (i % 4) * 9, y - (i % 4) * 2.8 + (i > 3 ? 6 : 0), 5, 4.6, t, C.woodLine, 1.4)).join('');
+  const flag = line([[128, 150], [128, 62]], C.woodLine, 6) + line([[128, 150], [128, 62]], C.woodLight, 3) + path('M130 64Q148 58 160 68Q150 76 162 86Q146 92 130 86z', C.coral, C.coralLine, 2.4) + oval(144, 75, 5.5, 5.5, C.light, C.strawLine, 1.8);
+  return svg('Mercado', lotWith('M52 200L120 222L222 190L200 166z') + flag + stall(130, 184, C.sea, C.seaLine) + goods(152, 158, [C.coral, '#d99a4e', C.coral, '#d99a4e', C.leafLight, C.coral, C.leafLight]) + stall(48, 206, C.coral, C.coralLine) + goods(70, 180, [C.seaLight, C.light, C.seaLight, C.light, C.seaLight, C.light, C.seaLight]) +
+    lit(oval(84, 152, 5, 6, C.light) + oval(166, 130, 5, 6, C.light)) + crate(136, 218, 0.85) + sack(166, 222, 0.95) + sack(182, 216, 0.85) + barrel(212, 202, 0.85) + grass([[52, 218], [202, 220]]));
 }
 
 /** Andaime mostrado enquanto qualquer prédio está em obra. */
@@ -216,5 +279,5 @@ function overgrown() {
     bush(150, 218, 1.1, rnd) + bush(62, 212, 0.9, rnd) + rock(84, 224, 0.45, rnd) + grass([[176, 224], [120, 232], [46, 206], [196, 190], [100, 192]]));
 }
 
-const art = { hut, pier, mill, lumberCamp, quarry, wheatField, sawmill, bakery, warehouse, scaffold, overgrown };
+const art = { hut, pier, mill, lumberCamp, quarry, wheatField, flaxField, sawmill, bakery, warehouse, market, smokehouse, ropery, scaffold, overgrown };
 await Promise.all(Object.entries(art).map(([id, draw]) => writeFile(`src/assets/buildings/${id}.svg`, draw())));

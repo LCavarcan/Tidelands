@@ -4,6 +4,8 @@ import type { GameState } from '../engine/core/state';
 import { STEP_MS } from '../engine/core/units';
 
 export const OFFLINE_LIMIT_MS = 8 * 60 * 60 * 1000;
+/** A partir daqui o jogador esteve fora: valem as proteções e aparece o resumo. */
+export const AWAY_AFTER_MS = 60_000;
 
 export interface Timeline {
   state: GameState;
@@ -33,7 +35,7 @@ export function catchUp(timeline: Timeline, now: number): CatchUp {
   const available = timeline.carryMs + counted;
   const steps = Math.floor(available / STEP_MS);
   const { state, report } =
-    steps > 0 ? advance(timeline.state, steps) : { state: timeline.state, report: emptyReport() };
+    steps > 0 ? advance(timeline.state, steps, elapsedMs >= AWAY_AFTER_MS) : { state: timeline.state, report: emptyReport() };
   return {
     timeline: { state, lastSeenAt: now, carryMs: available - steps * STEP_MS },
     report,

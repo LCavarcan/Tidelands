@@ -1,21 +1,43 @@
 import { z } from 'zod';
-import { BUILDING_TYPE_IDS } from '../content/buildings';
+import { BUILDING_TYPE_IDS, MAX_LEVEL } from '../content/buildings';
+import { GOAL_IDS } from '../content/goals';
 import { ISLAND_IDS, LOT_IDS } from '../content/islands';
 import { NATURAL_STOCK_IDS } from '../content/nature';
 import { RESOURCE_IDS } from '../content/resources';
 import type { GameState } from '../engine/core/state';
-import { addLots } from './migrations';
+import { addLots, addPeopleAndTrade } from './migrations';
 
 const FORMAT = 'tidelands-save';
 /** Ao mudar o formato: some 1, adicione a migração e guarde um save antigo em tests/fixtures. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const quantity = z.int().nonnegative();
 const amounts = z.partialRecord(z.enum(RESOURCE_IDS), quantity);
 
 const gameState: z.ZodType<GameState> = z.object({
   step: quantity,
+  rng: quantity,
   nextBuildingId: z.int().positive(),
+  money: quantity,
+  trade: z.object({
+    region: z.record(z.enum(RESOURCE_IDS), z.object({ stock: quantity, target: quantity })),
+    autoSell: amounts,
+    contracts: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(40),
+          resource: z.enum(RESOURCE_IDS),
+          amount: z.int().positive(),
+          reward: quantity,
+          stepsLeft: quantity,
+        }),
+      )
+      .max(20),
+    nextContractId: z.int().positive(),
+    contractSteps: quantity,
+  }),
+  goalsDone: z.array(z.enum(GOAL_IDS)),
+  totals: z.object({ produced: amounts, earned: quantity, contracts: quantity }),
   islands: z
     .array(
       z.object({
@@ -28,9 +50,13 @@ const gameState: z.ZodType<GameState> = z.object({
               id: z.string().min(1).max(40),
               type: z.enum(BUILDING_TYPE_IDS),
               lot: z.enum(LOT_IDS),
+              level: z.int().min(1).max(MAX_LEVEL),
               construction: quantity.nullable(),
+              upgrading: z.boolean(),
               paused: z.boolean(),
+              priority: z.boolean(),
               progress: quantity.nullable(),
+              surplus: quantity,
               input: amounts,
               output: amounts,
             }),
@@ -38,6 +64,12 @@ const gameState: z.ZodType<GameState> = z.object({
           .max(1000),
         clearing: z.partialRecord(z.enum(LOT_IDS), quantity),
         driftwood: z.object({ pieces: quantity, steps: quantity }),
+        population: z.object({
+          total: quantity,
+          satisfaction: quantity.max(1000),
+          mealDebt: quantity,
+          growth: z.int(),
+        }),
       }),
     )
     .min(1),
@@ -60,7 +92,7 @@ type RawSave = Record<string, unknown>;
 export type Migrations = Record<number, (save: RawSave) => RawSave>;
 
 /** A chave é a versão de origem; cada migração leva à seguinte. */
-const migrations: Migrations = { 1: addLots };
+const migrations: Migrations = { 1: addLots, 2: addPeopleAndTrade };
 
 /** Só aplica migrações; o resultado ainda precisa ser validado. */
 export function migrate(save: RawSave, steps: Migrations, target: number): RawSave {

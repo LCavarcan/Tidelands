@@ -51,6 +51,9 @@ export interface IslandDef {
   name: string;
   /** Espaço por recurso sem nenhum armazém. */
   baseCapacity: number;
+  /** Moradores acomodados sem nenhuma cabana. */
+  baseHousing: number;
+  startingPopulation: number;
   startingStock: Amounts;
   startingBuildings: readonly { type: BuildingTypeId; lot: LotId }[];
   /** Madeira que o mar traz para a praia; garante que ninguém fique sem saída. */
@@ -61,7 +64,9 @@ export const ISLANDS = {
   home: {
     name: 'Ilha inicial',
     baseCapacity: 100,
-    startingStock: { wood: 40 },
+    baseHousing: 6,
+    startingPopulation: 6,
+    startingStock: { wood: 40, fish: 15 },
     startingBuildings: [{ type: 'pier', lot: 'c2' }],
     driftwood: { max: 3, everySeconds: 120, wood: 2 },
   },

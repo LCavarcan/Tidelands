@@ -47,8 +47,21 @@ const icons = {
   wheat: curve([24, 45], [24, 30], [27, 12], C.strawDark, 3) + [[25, 32], [26, 24], [27, 16]].map(([x, y]) => path(`M${x} ${y}q-12 -1 -13 -11q11 0 13 11z`, C.straw, C.strawLine, 1.8) + path(`M${x} ${y}q11 -3 11 -13q-10 2 -11 13z`, C.strawLight, C.strawLine, 1.8)).join('') + path('M27 13q-5 -6 1 -11q6 5 -1 11z', C.straw, C.strawLine, 1.8),
   flour: path('M17 14Q4 24 8 40Q24 47 40 40Q44 24 31 14Q36 6 30 5L18 5Q12 6 17 14z', C.cream, C.wallLine, 2.6) + path('M31 15Q40 26 37 41L40 40Q44 24 31 14z', C.wallShade) + line([[16, 14], [32, 14]], C.coral, 3.6) + path('M24 24q-5 6 0 11q5 -5 0 -11z', C.straw, C.strawLine, 1.6),
   bread: path('M6 30Q6 14 24 13Q42 14 42 30Q41 38 24 38Q7 38 6 30z', '#d99a4e', C.strawLine, 2.6) + path('M8 32Q24 38 40 31Q40 37 24 37Q9 37 8 32z', '#b87637') + [[15, 18], [23, 16], [31, 18]].map(([x, y]) => curve([x, y], [x + 4, y + 5], [x + 2, y + 11], C.strawLight, 3.4)).join(''),
+  flax: curve([24, 45], [22, 30], [17, 16], C.leaf, 3) + curve([24, 45], [25, 28], [31, 13], C.leafDark, 3) + curve([24, 45], [30, 34], [39, 27], C.leaf, 3) + [[16, 14, 1], [32, 11, 1.1], [40, 25, 0.8]].map(([x, y, s]) => [0, 1, 2, 3, 4].map((i) => { const a = (i * 2 * Math.PI) / 5; return oval(x + Math.cos(a) * 4.6 * s, y + Math.sin(a) * 4.6 * s, 3.8 * s, 3.8 * s, '#8fb8e8', '#4f78b4', 1.4); }).join('') + oval(x, y, 2.4 * s, 2.4 * s, C.light)).join(''),
+  rope: [0, 1, 2, 3].map((i) => oval(24, 36 - i * 7, 18, 8, i % 2 ? C.strawLight : C.straw, C.strawLine, 2.4)).join('') + oval(24, 14, 8, 3.4, C.strawDark, C.strawLine, 2) + curve([40, 36], [47, 40], [43, 45], C.strawLine, 5) + curve([40, 36], [47, 40], [43, 45], C.straw, 2.4),
+  smokedFish: path('M8 28Q20 13 34 25L43 17Q41 28 43 39L34 31Q20 43 8 28z', '#c98a4b', C.strawLine, 2.6) + path('M12 31Q22 40 33 31Q22 34 12 31z', '#a36a34') + oval(16, 25, 2, 2, C.ink) + curve([23, 21], [27, 27], [23, 34], C.strawLine, 2) + curve([14, 14], [10, 9], [15, 4], '#a1aeb7', 2.8) + curve([25, 12], [21, 7], [26, 2], '#a1aeb7', 2.8),
 };
+const ui = {
+  coin: oval(24, 25, 19, 19, C.strawDark, C.strawLine, 2.6) + oval(24, 23, 19, 18.5, C.light, C.strawLine, 2.6) + oval(24, 23, 13, 12.6, 'none', C.strawDark, 2) + curve([16, 25], [20, 20], [24, 24], C.strawLine, 3) + curve([24, 24], [28, 28], [32, 23], C.strawLine, 3),
+  people: path('M6 44Q6 27 19 27Q32 27 32 44z', C.sea, C.seaLine, 2.6) + oval(19, 17, 9, 9.5, '#e8b98d', C.woodLine, 2.6) + path('M10 15Q11 5 20 6Q29 7 28 15Q20 10 10 15z', C.woodDark, C.woodLine, 2) + path('M26 44Q26 31 35 31Q44 31 44 44z', C.coral, C.coralLine, 2.6) + oval(35, 23, 7, 7.5, '#c78f63', C.woodLine, 2.4) + path('M28 21Q30 13 36 14Q43 15 42 22Q35 17 28 21z', C.ink, C.ink, 1.6),
+  heart: path('M24 42Q4 28 7 16Q10 7 18 9Q23 10 24 16Q25 10 30 9Q38 7 41 16Q44 28 24 42z', C.coral, C.coralLine, 2.8) + curve([13, 19], [13, 14], [18, 14], C.coralLight, 3.4),
+  market: path('M9 22L9 43L39 43L39 22z', C.woodLight, C.woodLine, 2.6) + path('M18 43L18 30L30 30L30 43z', C.woodDark, C.woodLine, 2.2) + [0, 1, 2, 3].map((i) => path(`M${8 + i * 2 + i * 6.2} 7L${14.500 + i * 2 + i * 5.6} 7L${14 + i * 10} 22Q${9 + i * 10} 28 ${4 + i * 10} 22z`, i % 2 ? C.cream : C.coral, C.coralLine, 2)).join(''),
+};
+const walkers = [[C.coral, C.coralLine, '#e8b98d', C.woodDark], [C.sea, C.seaLine, '#a86f45', C.ink], [C.straw, C.strawLine, '#c78f63', '#6a4a34'], [C.leaf, C.leafDark, '#f0c9a4', C.strawDark]].map(([shirt, edge, skin, hair]) =>
+  oval(12, 37, 8, 2.6, '#3c5a44', null, 0, ' opacity=".35"') + line([[9.5, 30], [9, 36]], C.ink, 3) + line([[14.5, 30], [15, 36]], C.ink, 3) + path('M5.5 31Q5 18 12 18Q19 18 18.5 31z', shirt, edge, 1.8) + oval(12, 12, 6, 6.4, skin, C.woodLine, 1.8) + path('M5.800 11Q6 4 12 4.500Q18 4 18.200 11Q12 7.500 5.800 11z', hair, hair, 1));
 await Promise.all([
   writeFile('src/assets/map/home.svg', island), writeFile('src/assets/map/driftwood.svg', driftwood),
+  ...Object.entries(ui).map(([id, body]) => writeFile(`src/assets/ui/${id}.svg`, svg(id, body, 48))),
+  ...walkers.map((body, i) => writeFile(`src/assets/map/walker${i}.svg`, svg('Morador', body, 24, 40))),
   ...Object.entries(icons).map(([id, body]) => writeFile(`src/assets/icons/${id}.svg`, svg(id, body, 48))),
 ]);

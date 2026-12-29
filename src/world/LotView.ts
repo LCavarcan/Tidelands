@@ -5,7 +5,7 @@ import { lotDef, type LotId } from '../content/islands';
 import type { ResourceId } from '../content/resources';
 import type { IslandState } from '../engine/core/state';
 import { entries, STEP_SECONDS, UNIT } from '../engine/core/units';
-import { buildingOn, isOvergrown } from '../engine/systems/construction';
+import { buildingOn, isOvergrown, workSteps } from '../engine/systems/construction';
 import { blockReason } from '../engine/systems/production';
 import type { Point } from './camera';
 import type { TextureStore } from './textures';
@@ -31,6 +31,10 @@ export class LotView {
   private readonly bubbleIcon = new Sprite();
   private readonly alert = new Container();
   private readonly bar = new Graphics();
+  private readonly stars = new Graphics();
+  private readonly smoke: Graphics[] = [];
+  private working = false;
+  private level = 1;
   private sails: Sprite | null = null;
   private shown: BuildingArt | 'empty' | null = null;
 
@@ -55,13 +59,13 @@ export class LotView {
     this.bubbleIcon.scale.set(0.82);
     this.bubble.addChild(balloon, this.bubbleIcon);
     this.alert.addChild(new Graphics().circle(0, 0, 15).fill(0xe8745a).stroke({ color: PAPER, width: 3 }).roundRect(-2.5, -9, 5, 11, 2).circle(0, 6.5, 2.8).fill(PAPER));
-    this.overlay.addChild(this.bar, this.bubble, this.alert);
+    this.overlay.addChild(this.stars, this.bar, this.bubble, this.alert);
   }
 
   update(island: IslandState): void {
     const building = buildingOn(island, this.id);
     const overgrown = isOvergrown(island, this.id);
-    this.show(building ? (building.construction === null ? building.type : 'scaffold') : overgrown ? 'overgrown' : 'empty');
+    this.show(building ? (building.construction === null || building.upgrading ? building.type : 'scaffold') : overgrown ? 'overgrown' : 'empty');
 
     const waiting = building ? entries(building.output).find(([, qty]) => qty >= UNIT) : undefined;
     this.bubble.visible = waiting !== undefined;
@@ -71,17 +75,25 @@ export class LotView {
     const reason = building?.construction === null && def?.kind === 'producer' ? blockReason(island, building, def) : null;
     this.alert.visible = reason !== null;
     this.alert.position.set(waiting ? 30 : 0, BUBBLE_Y + (waiting ? -22 : 14));
-    if (this.sails) this.sails.label = reason ? 'parado' : 'girando';
+    this.working = building?.construction === null && reason === null;
+    this.setLevel(building?.level ?? 1);
 
     const clearing = island.clearing[this.id];
-    if (building?.construction != null) this.setBar(1 - building.construction / (def!.buildSeconds / STEP_SECONDS));
+    if (building?.construction != null) this.setBar(1 - building.construction / workSteps(building));
     else if (clearing) this.setBar(1 - clearing / (lotDef(this.id).clearing!.seconds / STEP_SECONDS));
     else this.bar.visible = false;
   }
 
   animate(seconds: number, dt: number, still: boolean): void {
     this.bubble.position.set(0, BUBBLE_Y + (still ? 0 : Math.sin(seconds * 2.4 + this.view.x) * 4));
-    if (this.sails?.label === 'girando' && !still) this.sails.rotation += dt * 0.5;
+    if (this.sails && this.working && !still) this.sails.rotation += dt * 0.5;
+    this.smoke.forEach((puff, i) => {
+      puff.visible = this.working && !still;
+      const life = (seconds * 0.28 + i / this.smoke.length) % 1;
+      puff.pivot.set(-life * 14, life * 52);
+      puff.scale.set(0.5 + life);
+      puff.alpha = 0.7 * (1 - life);
+    });
   }
 
   hitsBubble(p: Point, minRadius: number): boolean {
@@ -93,6 +105,16 @@ export class LotView {
     const dy = p.y - this.view.y;
     if (Math.hypot(dx, dy / 40) < 1) return true;
     return this.shown !== 'empty' && this.shown !== 'overgrown' && Math.abs(dx) < 0.85 && dy < 0 && dy > -115;
+  }
+
+  /** Uma estrela por melhoria já feita. */
+  private setLevel(level: number): void {
+    if (level === this.level) return;
+    this.level = level;
+    this.stars.clear();
+    for (let i = 1; i < level; i++) {
+      this.stars.star((i - level / 2) * 26, 42, 5, 12, 6).fill(0xffd873).stroke({ color: 0x8a6420, width: 2.5, join: 'round' });
+    }
   }
 
   private setBar(share: number): void {
@@ -117,7 +139,7 @@ export class LotView {
   }
 
   private async loadArt(id: BuildingArt): Promise<void> {
-    const { body, light, sails } = await this.textures.building(id);
+    const { body, light, sails, smoke } = await this.textures.building(id);
     if (this.shown !== id) return; // mudou enquanto carregava
     const place = (texture: Texture) => {
       const sprite = new Sprite(texture);
@@ -131,12 +153,20 @@ export class LotView {
       this.sails.position.set(sails.hub.x - ANCHOR.x, sails.hub.y - ANCHOR.y);
       this.art.addChild(this.sails);
     }
+    for (let i = 0; smoke && i < 3; i++) {
+      const puff = new Graphics().circle(0, 0, 9).fill(PAPER);
+      puff.position.set(smoke.x - ANCHOR.x, smoke.y - ANCHOR.y);
+      puff.visible = false;
+      this.smoke.push(puff);
+      this.art.addChild(puff);
+    }
     this.onLoaded();
   }
 
   private replaceArt(sprites: Sprite[], light: Sprite | null): void {
     for (const layer of [this.art, this.lights]) layer.removeChildren().forEach((child) => child.destroy());
     this.sails = null;
+    this.smoke.length = 0;
     if (sprites.length) this.art.addChild(...sprites);
     if (light) this.lights.addChild(light);
   }

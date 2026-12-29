@@ -10,9 +10,15 @@ const load = (files: Record<string, unknown>) =>
 const buildings = load(import.meta.glob('../assets/buildings/*.svg', { eager: true, query: '?raw', import: 'default' }));
 const icons = load(import.meta.glob('../assets/icons/*.svg', { eager: true, query: '?raw', import: 'default' }));
 
-export type BuildingArt = BuildingTypeId | 'hut' | 'scaffold' | 'overgrown';
+const ui = load(import.meta.glob('../assets/ui/*.svg', { eager: true, query: '?raw', import: 'default' }));
+const walkers = load(import.meta.glob('../assets/map/walker*.svg', { eager: true, query: '?raw', import: 'default' }));
+
+export type BuildingArt = BuildingTypeId | 'scaffold' | 'overgrown';
 export const buildingSvg = (id: BuildingArt) => buildings[id]!;
 export const mapSvg = { home, driftwood };
+export const walkerSvgs = Object.values(walkers);
+export type UiArt = 'coin' | 'people' | 'heart' | 'market';
+export const uiSvg = (id: UiArt) => ui[id]!;
 export const iconSvg = (id: ResourceId) => icons[id]!;
 
 const urls = new Map<string, string>();

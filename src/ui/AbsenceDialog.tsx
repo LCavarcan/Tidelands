@@ -1,10 +1,11 @@
 import { OFFLINE_LIMIT_MS, type CatchUp } from '../app/clock';
 import { dismissAbsence } from '../app/game';
 import { buildingDef } from '../content/buildings';
+import { goalDef } from '../content/goals';
 import { RESOURCES, type Amounts } from '../content/resources';
 import type { BlockReason } from '../engine/core/report';
 import { entries, STEP_SECONDS } from '../engine/core/units';
-import { formatDuration, formatQty } from './format';
+import { formatCoins, formatDuration, formatQty } from './format';
 import { Button, Dialog } from './kit';
 import { describeBlock, strings } from './strings';
 
@@ -50,8 +51,17 @@ export function AbsenceDialog({ absence }: { absence: CatchUp }) {
           <strong>{t.built}:</strong> {report.built.map((type) => buildingDef(type).name).join(', ')}
         </p>
       )}
+      {report.goals.length > 0 && (
+        <p>
+          <strong>{t.goals}:</strong> {report.goals.map((id) => goalDef(id).title).join('; ')}
+        </p>
+      )}
+      {report.residents > 0 && <p className="font-bold">{t.arrived(report.residents)}</p>}
+      {report.earned > 0 && <p className="font-bold">{t.earned(formatCoins(report.earned))}</p>}
       <AmountList title={t.produced} amounts={report.produced} />
       <AmountList title={t.consumed} amounts={report.consumed} />
+      <AmountList title={t.eaten} amounts={report.eaten} />
+      <AmountList title={t.sold} amounts={report.sold} />
       {stopped.length > 0 && (
         <div>
           <h3 className="font-bold">{t.stopped}</h3>

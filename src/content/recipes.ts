@@ -16,6 +16,9 @@ export const RECIPES = {
   quarrying: { inputs: {}, outputs: { stone: 2 }, durationSeconds: 120 },
   sawing: { inputs: { wood: 2 }, outputs: { planks: 2 }, durationSeconds: 60 },
   wheat: { inputs: {}, outputs: { wheat: 4 }, durationSeconds: 120 },
+  flax: { inputs: {}, outputs: { flax: 3 }, durationSeconds: 120 },
+  rope: { inputs: { flax: 3 }, outputs: { rope: 2 }, durationSeconds: 120 },
+  smoking: { inputs: { fish: 3, wood: 1 }, outputs: { smokedFish: 3 }, durationSeconds: 120 },
   flour: { inputs: { wheat: 4 }, outputs: { flour: 3 }, durationSeconds: 60 },
   bread: { inputs: { flour: 3, wood: 1 }, outputs: { bread: 6 }, durationSeconds: 120 },
 } as const satisfies Record<string, RecipeDef>;

@@ -6,6 +6,7 @@ import { darkness, gameTime } from './daylight';
 import { listenGestures } from './gestures';
 import { LotView } from './LotView';
 import { TextureStore } from './textures';
+import { Walkers } from './Walkers';
 
 export interface WorldEvents {
   selectLot(lot: LotId | null): void;
@@ -40,6 +41,7 @@ export class World {
   private readonly lights = new Container();
   private readonly overlay = new Container();
   private readonly driftwood: Sprite[] = [];
+  private walkers!: Walkers;
   private readonly selection = new Graphics();
   private readonly gains: { text: Text; age: number }[] = [];
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -76,7 +78,7 @@ export class World {
   }
 
   private async build(host: HTMLElement, state: GameState): Promise<void> {
-    const [island, driftwood] = await Promise.all([this.textures.island(), this.textures.driftwood()]);
+    const [island, driftwood, people] = await Promise.all([this.textures.island(), this.textures.driftwood(), this.textures.walkers()]);
     const buildings = new Container();
     buildings.sortableChildren = true;
     for (const lot of this.lots) {
@@ -84,6 +86,7 @@ export class World {
       this.lights.addChild(lot.lights);
       this.overlay.addChild(lot.overlay);
     }
+    this.walkers = new Walkers(buildings, people);
     for (const spot of DRIFTWOOD_SPOTS) {
       const sprite = new Sprite(driftwood);
       sprite.anchor.set(0.5);
@@ -126,6 +129,7 @@ export class World {
     const island = state.islands[0]!;
     for (const lot of this.lots) lot.update(island);
     this.driftwood.forEach((sprite, i) => (sprite.visible = i < island.driftwood.pieces));
+    this.walkers.update(island);
     this.nightNow = darkness(gameTime(state.step).hour);
     this.dirty = true;
   }
@@ -243,6 +247,7 @@ export class World {
       });
       this.driftwood.forEach((s, i) => (s.rotation = Math.sin(this.seconds * 1.4 + i * 2) * 0.06));
     }
+    this.walkers.animate(dt, this.night, still);
     for (const lot of this.lots) lot.animate(this.seconds, dt, still);
     for (const gain of [...this.gains]) {
       gain.age += dt;

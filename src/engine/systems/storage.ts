@@ -1,15 +1,16 @@
-import { buildingDef } from '../../content/buildings';
+import { buildingDef, LEVEL_SPEED } from '../../content/buildings';
 import { ISLANDS } from '../../content/islands';
 import type { ResourceId } from '../../content/resources';
 import type { BuildingState, IslandState } from '../core/state';
 import { add, entries, UNIT } from '../core/units';
+import { assignWorkers, workSpeed } from './workforce';
 
 /** Espaço por recurso, em milésimos. */
 export function storageCapacity(island: IslandState): number {
   let units: number = ISLANDS[island.id].baseCapacity;
   for (const b of island.buildings) {
     const def = buildingDef(b.type);
-    if (def.kind === 'warehouse' && b.construction === null) units += def.capacity;
+    if (def.kind === 'warehouse' && (b.construction === null || b.upgrading)) units += (def.capacity * LEVEL_SPEED[b.level - 1]!) / 1000;
   }
   return units * UNIT;
 }
@@ -32,9 +33,10 @@ export function collect(island: IslandState, building: BuildingState): number {
 /** Carregadores atendem primeiro o prédio com mais produtos esperando. */
 export function stepHauling(island: IslandState): void {
   let budget = 0;
+  const workers = assignWorkers(island);
   for (const b of island.buildings) {
     const def = buildingDef(b.type);
-    if (def.kind === 'warehouse' && b.construction === null && !b.paused) budget += def.haulPerStep * UNIT;
+    if (def.kind === 'warehouse') budget += def.haulPerStep * workSpeed(island, b, workers.get(b.id) ?? 0);
   }
   if (budget === 0) return;
   const waiting = island.buildings

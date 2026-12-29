@@ -1,0 +1,412 @@
+{
+ "format": "tidelands-save",
+ "version": 3,
+ "savedAt": 1800000000000,
+ "carryMs": 4321,
+ "state": {
+  "step": 720,
+  "rng": 1192153844,
+  "nextBuildingId": 18,
+  "money": 123590,
+  "trade": {
+   "region": {
+    "fish": {
+     "stock": 117127,
+     "target": 110632
+    },
+    "wood": {
+     "stock": 129380,
+     "target": 152589
+    },
+    "stone": {
+     "stock": 123351,
+     "target": 125399
+    },
+    "planks": {
+     "stock": 96193,
+     "target": 100408
+    },
+    "wheat": {
+     "stock": 146206,
+     "target": 150159
+    },
+    "flour": {
+     "stock": 110553,
+     "target": 108058
+    },
+    "bread": {
+     "stock": 112147,
+     "target": 113427
+    },
+    "flax": {
+     "stock": 80709,
+     "target": 76888
+    },
+    "rope": {
+     "stock": 47515,
+     "target": 43420
+    },
+    "smokedFish": {
+     "stock": 73679,
+     "target": 73272
+    }
+   },
+   "autoSell": {
+    "bread": 70
+   },
+   "contracts": [
+    {
+     "id": "c3",
+     "resource": "wood",
+     "amount": 25,
+     "reward": 74000,
+     "stepsLeft": 3222
+    },
+    {
+     "id": "c7",
+     "resource": "rope",
+     "amount": 30,
+     "reward": 400000,
+     "stepsLeft": 3582
+    }
+   ],
+   "nextContractId": 8,
+   "contractSteps": 18
+  },
+  "goalsDone": [
+   "lumber",
+   "hut",
+   "quarry",
+   "people10",
+   "market",
+   "earn50",
+   "sawmill",
+   "level2",
+   "bread",
+   "people20",
+   "warehouse",
+   "contract"
+  ],
+  "totals": {
+   "produced": {
+    "fish": 248000,
+    "wood": 186000,
+    "stone": 120000,
+    "planks": 170000,
+    "wheat": 184000,
+    "flour": 135000,
+    "bread": 120000,
+    "flax": 54000,
+    "rope": 24000
+   },
+   "earned": 1419213,
+   "contracts": 5
+  },
+  "islands": [
+   {
+    "id": "home",
+    "stock": {
+     "wood": 0,
+     "fish": 32462,
+     "stone": 42000,
+     "planks": 22000,
+     "wheat": 2150,
+     "flour": 15000,
+     "bread": 26952,
+     "flax": 9000,
+     "rope": 20000
+    },
+    "nature": {
+     "shoal": 1832537,
+     "forest": 1359215
+    },
+    "buildings": [
+     {
+      "id": "b1",
+      "type": "pier",
+      "lot": "c2",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": 5919,
+      "surplus": 0,
+      "input": {},
+      "output": {
+       "fish": 0
+      }
+     },
+     {
+      "id": "b2",
+      "type": "lumberCamp",
+      "lot": "f1",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 919,
+      "input": {},
+      "output": {
+       "wood": 3000
+      }
+     },
+     {
+      "id": "b3",
+      "type": "hut",
+      "lot": "p1",
+      "level": 2,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     },
+     {
+      "id": "b4",
+      "type": "quarry",
+      "lot": "r1",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 919,
+      "input": {},
+      "output": {
+       "stone": 2000
+      }
+     },
+     {
+      "id": "b5",
+      "type": "hut",
+      "lot": "f2",
+      "level": 2,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     },
+     {
+      "id": "b6",
+      "type": "market",
+      "lot": "p2",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     },
+     {
+      "id": "b7",
+      "type": "sawmill",
+      "lot": "f4",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": 4950,
+      "surplus": 0,
+      "input": {
+       "wood": 0
+      },
+      "output": {
+       "planks": 0
+      }
+     },
+     {
+      "id": "b8",
+      "type": "wheatField",
+      "lot": "p3",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 919,
+      "input": {},
+      "output": {
+       "wheat": 1850
+      }
+     },
+     {
+      "id": "b9",
+      "type": "mill",
+      "lot": "p4",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {
+       "wheat": 0
+      },
+      "output": {
+       "flour": 0
+      }
+     },
+     {
+      "id": "b10",
+      "type": "bakery",
+      "lot": "p5",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": 11475,
+      "surplus": 0,
+      "input": {
+       "flour": 6000,
+       "wood": 1000
+      },
+      "output": {
+       "bread": 0
+      }
+     },
+     {
+      "id": "b11",
+      "type": "hut",
+      "lot": "r3",
+      "level": 2,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     },
+     {
+      "id": "b12",
+      "type": "warehouse",
+      "lot": "r2",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     },
+     {
+      "id": "b13",
+      "type": "smokehouse",
+      "lot": "c1",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {
+       "fish": 6000
+      },
+      "output": {}
+     },
+     {
+      "id": "b14",
+      "type": "flaxField",
+      "lot": "p6",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": 5917,
+      "surplus": 0,
+      "input": {},
+      "output": {
+       "flax": 0
+      }
+     },
+     {
+      "id": "b15",
+      "type": "ropery",
+      "lot": "c3",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": 10791,
+      "surplus": 0,
+      "input": {
+       "flax": 6000
+      },
+      "output": {
+       "rope": 0
+      }
+     },
+     {
+      "id": "b16",
+      "type": "hut",
+      "lot": "f3",
+      "level": 2,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     },
+     {
+      "id": "b17",
+      "type": "hut",
+      "lot": "p7",
+      "level": 1,
+      "construction": null,
+      "upgrading": false,
+      "paused": false,
+      "priority": false,
+      "progress": null,
+      "surplus": 0,
+      "input": {},
+      "output": {}
+     }
+    ],
+    "clearing": {
+     "f4": 0,
+     "r3": 0,
+     "p6": 0,
+     "f3": 0,
+     "p7": 0
+    },
+    "driftwood": {
+     "pieces": 1,
+     "steps": 0
+    },
+    "population": {
+     "total": 28,
+     "satisfaction": 900,
+     "mealDebt": 80,
+     "growth": 3955
+    }
+   }
+  ]
+ }
+}

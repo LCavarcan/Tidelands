@@ -8,13 +8,13 @@ test('abre sem internet depois da primeira visita', async ({ page, context }) =>
 
   await page.goto('./');
   await openSettings(page);
-  await expect(page.getByRole('status')).toContainText('Pronto para jogar sem internet');
+  await expect(page.getByRole('status').filter({ hasText: 'internet' })).toContainText('Pronto para jogar sem internet');
 
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
   await openSettings(page);
-  await expect(page.getByRole('status')).toContainText('Pronto para jogar sem internet');
+  await expect(page.getByRole('status').filter({ hasText: 'internet' })).toContainText('Pronto para jogar sem internet');
   const fontsLoaded = await page.evaluate(async () => {
     await document.fonts.ready;
     return document.fonts.check('16px "Nunito Variable"') && document.fonts.check('16px "Baloo 2 Variable"');
@@ -26,7 +26,7 @@ test('abre sem internet depois da primeira visita', async ({ page, context }) =>
 test('o Chromium considera o app instalável', async ({ page, context }) => {
   await page.goto('./');
   await openSettings(page);
-  await expect(page.getByRole('status')).toContainText('Pronto');
+  await expect(page.getByRole('status').filter({ hasText: 'internet' })).toContainText('Pronto');
   const cdp = await context.newCDPSession(page);
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
   // O contexto do Playwright é sempre anônimo; esse é o único impedimento aceitável.

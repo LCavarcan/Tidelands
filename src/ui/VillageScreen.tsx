@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 import { dismissRecovery, useGame } from '../app/game';
 import type { usePwa } from '../app/usePwa';
 import { AbsenceDialog } from './AbsenceDialog';
+import { GoalCard, GoalToast } from './Goal';
 import { BuildHint, NavBar, TopBar } from './Hud';
 import { Button, Dialog } from './kit';
 import { LotPanel } from './LotPanel';
+import { MarketPanel } from './MarketPanel';
 import { usePanel } from './navigation';
+import { PeoplePanel } from './PeoplePanel';
 import { PwaPanel } from './PwaPanel';
 import { SavePanel } from './SavePanel';
 import { Sheet } from './Sheet';
@@ -21,6 +24,10 @@ function CurrentPanel({ pwa }: { pwa: ReturnType<typeof usePwa> }): ReactNode {
       return <LotPanel key={panel.lot} lot={panel.lot} />;
     case 'village':
       return <VillagePanel />;
+    case 'people':
+      return <PeoplePanel />;
+    case 'market':
+      return <MarketPanel />;
     case 'stock':
       return <StockPanel />;
     case 'settings':
@@ -52,6 +59,8 @@ export function VillageScreen({ pwa }: { pwa: ReturnType<typeof usePwa> }) {
           </div>
         )}
         <TopBar />
+        <GoalCard />
+        <GoalToast />
         {!saving && <p role="alert" className="mx-3 mt-2 rounded-2xl bg-coral px-4 py-2 font-bold">{strings.save.failing}</p>}
         <div className="mt-auto flex min-h-0 flex-col justify-end">
           <BuildHint />
